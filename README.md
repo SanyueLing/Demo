@@ -1,6 +1,9 @@
 # 贴心 · WIG 项目
 
-一个网页互动解谜游戏（WIG）项目。当前阶段：搭建游戏中的「贴心」线上心理诊疗平台宣传官网（起点场景）。
+一个网页互动解谜游戏（WIG）项目。当前已搭建的世界内站点：
+
+- **「贴心」官网**（根目录）—— 线上心理诊疗平台宣传官网（起点场景）。
+- **秦水小说网**（`/qinshui/`）—— 故事中出现的传统中文小说网站，含小说阅读、论坛与前端模拟登录。
 
 ## 技术方案（基于 GitHub 能力）
 
@@ -13,14 +16,18 @@
 
 ```
 .
-├── index.html                      # 站点入口（GitHub Pages 根目录发布）
+├── index.html                      # 「贴心」官网入口（GitHub Pages 根目录发布）
 ├── assets/
-│   ├── css/styles.css             # 全站样式
-│   └── js/main.js                 # 交互脚本（菜单、FAQ、滚动揭示）
+│   ├── css/styles.css             # 「贴心」样式
+│   └── js/main.js                 # 「贴心」交互（菜单、FAQ、滚动揭示）
+├── qinshui/                       # 秦水小说网（独立站点）
+│   ├── *.html                     # 10 个页面壳（data-page 驱动）
+│   ├── data/                      # 内容数据（site / novels / forum）
+│   └── assets/                    # qinshui.css + app.js
 ├── requirements/                  # 需求档案（每个需求一个子目录）
 │   ├── README.md                  # 需求索引
-│   └── 001-tiexin-homepage/
-│       └── README.md              # 需求内容 + 要点 + 模块拆分
+│   ├── 001-tiexin-homepage/
+│   └── 002-qinshui-novel/
 ├── .nojekyll                      # 关闭 Jekyll，确保静态资源原样发布
 └── README.md
 ```
@@ -28,9 +35,10 @@
 ## 本地预览
 
 ```bash
-# 任选其一
+# 在仓库根目录
 python3 -m http.server 8000
-# 然后打开 http://localhost:8000
+# 「贴心」：http://localhost:8000/
+# 秦水小说网：http://localhost:8000/qinshui/
 ```
 
 ## 工程约定
