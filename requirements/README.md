@@ -7,3 +7,4 @@
 | 001 | 「贴心」官网主页 | 已完成 | 展示（主）、互动、导航、内容 | [001-tiexin-homepage](001-tiexin-homepage/README.md) |
 | 002 | 秦山小说网 | 已完成（纯展示版） | 展示（主）、互动（主）、状态存档、导航、叙事内容 | [002-qinshui-novel](002-qinshui-novel/README.md) |
 | 003 | 贴心 · 登录与个人中心 | 已完成 | 展示（主）、互动（主）、状态存档、导航、叙事内容 | [003-tiexin-login](003-tiexin-login/README.md) |
+| 004 | 河东传媒大学官网 | 已完成 | 展示（主）、互动、导航、叙事内容 | [004-hedong-media-university](004-hedong-media-university/README.md) |

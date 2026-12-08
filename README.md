@@ -4,6 +4,7 @@
 
 - **「贴心」官网**（根目录）—— 线上心理诊疗平台宣传官网（起点场景），含登录与个人中心（前端模拟）。
 - **秦山小说网**（`/qinshui/`）—— 故事中出现的传统中文小说网站，含小说阅读、论坛与前端模拟登录。
+- **河东传媒大学官网**（`/hedong/`）—— 故事中出现的虚构高校官网，含新闻、通知公告、学校概况与院系设置。
 
 ## 技术方案（基于 GitHub 能力）
 
@@ -28,11 +29,16 @@
 │   ├── *.html                     # 10 个页面壳（data-page 驱动）
 │   ├── data/                      # 内容数据（site / novels / forum）
 │   └── assets/                    # qinshui.css + app.js
+├── hedong/                        # 河东传媒大学官网（独立站点）
+│   ├── *.html                     # 7 个页面壳（data-page 驱动）
+│   ├── data/                      # 内容数据（site / news / notices）
+│   └── assets/                    # school.css + app.js
 ├── requirements/                  # 需求档案（每个需求一个子目录）
 │   ├── README.md                  # 需求索引
 │   ├── 001-tiexin-homepage/
 │   ├── 002-qinshui-novel/
-│   └── 003-tiexin-login/
+│   ├── 003-tiexin-login/
+│   └── 004-hedong-media-university/
 ├── .nojekyll                      # 关闭 Jekyll，确保静态资源原样发布
 └── README.md
 ```
@@ -44,6 +50,7 @@
 python3 -m http.server 8000
 # 「贴心」：http://localhost:8000/    （登录开发账号 user / 000000，登录后 → 个人中心）
 # 秦山小说网：http://localhost:8000/qinshui/
+# 河东传媒大学：http://localhost:8000/hedong/
 ```
 
 ## 工程约定
