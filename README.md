@@ -2,8 +2,8 @@
 
 一个网页互动解谜游戏（WIG）项目。当前已搭建的世界内站点：
 
-- **「贴心」官网**（根目录）—— 线上心理诊疗平台宣传官网（起点场景）。
-- **秦水小说网**（`/qinshui/`）—— 故事中出现的传统中文小说网站，含小说阅读、论坛与前端模拟登录。
+- **「贴心」官网**（根目录）—— 线上心理诊疗平台宣传官网（起点场景），含登录与个人中心（前端模拟）。
+- **秦山小说网**（`/qinshui/`）—— 故事中出现的传统中文小说网站，含小说阅读、论坛与前端模拟登录。
 
 ## 技术方案（基于 GitHub 能力）
 
@@ -17,17 +17,22 @@
 ```
 .
 ├── index.html                      # 「贴心」官网入口（GitHub Pages 根目录发布）
+├── user.html                       # 「贴心」个人中心（登录态守卫）
 ├── assets/
 │   ├── css/styles.css             # 「贴心」样式
-│   └── js/main.js                 # 「贴心」交互（菜单、FAQ、滚动揭示）
-├── qinshui/                       # 秦水小说网（独立站点）
+│   └── js/
+│       ├── main.js                # 交互（菜单、FAQ、滚动揭示）
+│       ├── auth.js                # 登录状态 / 登录弹窗 / 页头用户态
+│       └── user.js                # 个人中心渲染
+├── qinshui/                       # 秦山小说网（独立站点）
 │   ├── *.html                     # 10 个页面壳（data-page 驱动）
 │   ├── data/                      # 内容数据（site / novels / forum）
 │   └── assets/                    # qinshui.css + app.js
 ├── requirements/                  # 需求档案（每个需求一个子目录）
 │   ├── README.md                  # 需求索引
 │   ├── 001-tiexin-homepage/
-│   └── 002-qinshui-novel/
+│   ├── 002-qinshui-novel/
+│   └── 003-tiexin-login/
 ├── .nojekyll                      # 关闭 Jekyll，确保静态资源原样发布
 └── README.md
 ```
@@ -37,8 +42,8 @@
 ```bash
 # 在仓库根目录
 python3 -m http.server 8000
-# 「贴心」：http://localhost:8000/
-# 秦水小说网：http://localhost:8000/qinshui/
+# 「贴心」：http://localhost:8000/    （登录开发账号 user / 000000，登录后 → 个人中心）
+# 秦山小说网：http://localhost:8000/qinshui/
 ```
 
 ## 工程约定

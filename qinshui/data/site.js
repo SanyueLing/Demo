@@ -1,8 +1,8 @@
-/* 秦水小说网 · 站点配置。修改导航/分类/公告只需改此文件。 */
+/* 秦山小说网 · 站点配置。修改导航/分类/公告只需改此文件。 */
 window.QS_DATA = window.QS_DATA || {};
 
 window.QS_DATA.site = {
-  name: '秦水小说网',
+  name: '秦山小说网',
   slogan: '在这里，读到不该被忘记的故事',
   nav: [
     { text: '首页', href: 'index.html' },
@@ -23,7 +23,7 @@ window.QS_DATA.site = {
     { id: 'history', name: '历史' }
   ],
   announcements: [
-    { text: '秦水小说网全新改版，阅读体验升级', date: '11-28' },
+    { text: '秦山小说网全新改版，阅读体验升级', date: '11-28' },
     { text: '关于部分作品暂未开放在线阅读的说明', date: '11-25' },
     { text: '社区发言规范（试行）', date: '11-20' },
     { text: '本站为虚构作品平台，情节纯属演绎', date: '11-18' }

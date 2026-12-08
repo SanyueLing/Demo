@@ -1,10 +1,10 @@
-/* 秦水小说网 · 渲染与交互。零依赖。
+/* 秦山小说网 · 渲染与交互。零依赖。
    内容全部来自 window.QS_DATA（data/*.js），此文件只负责展示与交互。 */
 (function () {
   'use strict';
 
   var D = window.QS_DATA || {};
-  var SITE = D.site || { name: '秦水小说网', nav: [], categories: [], announcements: [] };
+  var SITE = D.site || { name: '秦山小说网', nav: [], categories: [], announcements: [] };
   var BOOKS = D.books || [];
   var BOARDS = D.boards || [];
   var SEED_THREADS = D.threads || [];
@@ -186,7 +186,7 @@
     return '' +
       '<div class="topbar"><div class="wrap topbar-inner"><span class="tb-left">欢迎来到 ' + esc(SITE.name) + '</span><span class="tb-right">' + authArea() + '</span></div></div>' +
       '<header class="site-head"><div class="wrap head-inner">' +
-      '<a class="brand" href="index.html"><span class="brand-mark">秦</span><span class="brand-text"><b>' + esc(SITE.name) + '</b><i>QINSHUI NOVEL</i></span></a>' +
+      '<a class="brand" href="index.html"><span class="brand-mark">秦</span><span class="brand-text"><b>' + esc(SITE.name) + '</b><i>QINSHAN NOVEL</i></span></a>' +
       '<form class="search" onsubmit="return false"><input type="text" placeholder="搜索书名 / 作者" aria-label="搜索"><button type="submit">搜索</button></form>' +
       '</div></header>' +
       '<nav class="mainnav"><div class="wrap nav-inner">' + nav + '</div></nav>' +
@@ -196,7 +196,7 @@
       '<div class="foot-col"><h4>关于</h4><a href="#">关于我们</a><a href="#">联系方式</a><a href="#">帮助中心</a></div>' +
       '<div class="foot-col"><h4>社区</h4><a href="forum.html">论坛首页</a><a href="#">发言规范</a><a href="#">版主申请</a></div>' +
       '<div class="foot-col"><h4>声明</h4><p class="foot-note">本站为虚构作品平台，所有书名、人物与情节均为演绎，如有雷同纯属巧合。</p></div>' +
-      '<div class="foot-bottom">© 2026 ' + esc(SITE.name) + ' QINSHUI NOVEL · 示例站点 · 京ICP备00000000号</div>' +
+      '<div class="foot-bottom">© 2026 ' + esc(SITE.name) + ' QINSHAN NOVEL · 示例站点 · 京ICP备00000000号</div>' +
       '</div></footer>';
   }
   function setActiveNav(pageKey) {

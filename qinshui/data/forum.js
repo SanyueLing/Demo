@@ -1,4 +1,4 @@
-/* 秦水小说网 · 论坛数据。
+/* 秦山小说网 · 论坛数据。
    增改板块：改 boards；增改帖子：改 threads；增改回复：改对应帖 posts。
    essence:true 的帖子需登录才能查看。 */
 window.QS_DATA = window.QS_DATA || {};
@@ -85,14 +85,14 @@ window.QS_DATA.threads = [
   {
     id: 't6',
     boardId: 'general',
-    title: '【精华】秦水老用户才知道的几个隐藏彩蛋',
+    title: '【精华】秦山老用户才知道的几个隐藏彩蛋',
     author: '老K',
     time: '2026-11-24 22:17',
     pinned: false,
     essence: true,
     views: 2980,
     posts: [
-      { author: '老K', time: '2026-11-24 22:17', content: '秦水改版这么多次，有些角落里的小东西一直没删。比如老版首页的深夜模式、某些书的隐藏章节，还有论坛里那个永远置顶却打不开的旧帖。' },
+      { author: '老K', time: '2026-11-24 22:17', content: '秦山改版这么多次，有些角落里的小东西一直没删。比如老版首页的深夜模式、某些书的隐藏章节，还有论坛里那个永远置顶却打不开的旧帖。' },
       { author: '青柚', time: '2026-11-24 22:35', content: '隐藏章节是真的，我好像在《雾港来信》里碰到过。' }
     ]
   },

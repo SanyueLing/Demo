@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js');</script>
+  <title>个人中心 · 贴心</title>
+  <meta name="description" content="贴心个人中心：查看诊疗记录、线上诊疗会话（私聊）与个人日志。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-8-5-8-10.5A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 8 2.5C20 16 12 21 12 21z' fill='%233BA99C'/></svg>" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <!-- ===== 顶部导航 ===== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="index.html" aria-label="贴心 首页">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21s-8-5-8-10.5A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 8 2.5C20 16 12 21 12 21z" fill="currentColor"/></svg>
+        </span>
+        <span class="logo-text">贴心</span>
+      </a>
+
+      <nav class="nav" id="siteNav" aria-label="主导航">
+        <a href="index.html#services">服务项目</a>
+        <a href="index.html#how">如何开始</a>
+        <a href="index.html#doctors">咨询师团队</a>
+        <a href="index.html#faq">常见问题</a>
+        <a class="nav-cta" href="index.html#doctors">立即咨询</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="auth-slot" id="authArea"></div>
+        <a class="btn btn-primary" href="index.html#doctors">立即咨询</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="打开菜单" aria-expanded="false" aria-controls="siteNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pc-page">
+    <div class="container" id="pcApp"></div>
+  </main>
+
+  <!-- ===== 页脚 ===== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> 贴心 · 让每一种情绪都被温柔接住</span>
+        <span>京ICP备00000000号（示例）</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/user.js"></script>
+</body>
+</html>
