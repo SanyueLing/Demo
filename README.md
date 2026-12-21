@@ -5,7 +5,7 @@
 - **「贴心」官网**（根目录）—— 线上心理诊疗平台宣传官网（起点场景），含登录与个人中心（前端模拟）。
 - **秦山小说网**（`/qinshui/`）—— 故事中出现的传统中文小说网站，含小说阅读、论坛与前端模拟登录。
 - **河东传媒大学官网**（`/hedong/`）—— 故事中出现的虚构高校官网，含新闻、通知公告、学校概况与院系设置。
-- **Rush Hour 小游戏**（`/puzzle/`）—— 独立的滑块解谜页面，第一关「放学路上」8 辆车、最少 8 步。
+- **Rush Hour 小游戏**（`/puzzle/`）—— 独立的滑块解谜页面，31 关分 3 个题库（入门 / 进阶 / 挑战），含选关弹层与已通关标记，最少 8–30 步。
 
 ## 技术方案（基于 GitHub 能力）
 
@@ -36,8 +36,8 @@
 │   └── assets/                    # school.css + app.js
 ├── puzzle/                        # Rush Hour 滑块解谜小游戏（独立页面）
 │   ├── index.html
-│   ├── levels.js                  # 关卡数据（棋盘布局 / 最少步数）
-│   ├── app.js                     # 规则、拖动 / 键盘交互、最佳成绩存档
+│   ├── levels.js                  # 关卡数据（3 个题库 / 31 关棋盘布局与最少步数）
+│   ├── app.js                     # 规则、拖动 / 键盘交互、选关、进度与最佳成绩存档
 │   └── style.css
 ├── requirements/                  # 需求档案（每个需求一个子目录）
 │   ├── README.md                  # 需求索引
@@ -45,7 +45,8 @@
 │   ├── 002-qinshui-novel/
 │   ├── 003-tiexin-login/
 │   ├── 004-hedong-media-university/
-│   └── 005-rush-hour-puzzle/
+│   ├── 005-rush-hour-puzzle/
+│   └── 006-rush-hour-level-bank/
 ├── .nojekyll                      # 关闭 Jekyll，确保静态资源原样发布
 └── README.md
 ```

@@ -2,17 +2,36 @@
   'use strict';
 
   var PIECE_STYLE = {
-    A: { color: '#e64833', name: '红色小车' },
-    H: { color: '#f2b544', name: '琥珀黄小车' },
-    I: { color: '#4fb3a3', name: '青绿小车' },
-    J: { color: '#8a79e0', name: '紫色卡车' },
-    K: { color: '#5c97e8', name: '蓝色小车' },
-    L: { color: '#86c267', name: '草绿小车' },
-    V: { color: '#e78fb0', name: '粉色小车' },
-    Y: { color: '#b9c4d4', name: '银灰卡车' }
+    A: { color: '#e64833', name: '红色' },
+    B: { color: '#ef8a5a', name: '橙色' },
+    C: { color: '#57b8d9', name: '天蓝' },
+    D: { color: '#a6b84e', name: '橄榄绿' },
+    E: { color: '#c49be8', name: '淡紫' },
+    F: { color: '#7fd3b5', name: '薄荷绿' },
+    G: { color: '#b56b9f', name: '梅紫' },
+    H: { color: '#f2b544', name: '琥珀黄' },
+    I: { color: '#4fb3a3', name: '青绿' },
+    J: { color: '#8a79e0', name: '紫色' },
+    K: { color: '#5c97e8', name: '蓝色' },
+    L: { color: '#86c267', name: '草绿' },
+    M: { color: '#f4a58c', name: '蜜桃色' },
+    N: { color: '#6f86d6', name: '靛蓝' },
+    O: { color: '#c99a4a', name: '赭黄' },
+    P: { color: '#57b98a', name: '翠绿' },
+    Q: { color: '#d97fa6', name: '玫红' },
+    R: { color: '#9b8f7a', name: '灰褐' },
+    S: { color: '#6ab0a8', name: '湖蓝' },
+    T: { color: '#e0a34e', name: '金黄' },
+    U: { color: '#ba8ad9', name: '兰紫' },
+    V: { color: '#e78fb0', name: '粉色' },
+    W: { color: '#7ea1c4', name: '钢蓝' },
+    X: { color: '#e08a7a', name: '珊瑚' },
+    Y: { color: '#b9c4d4', name: '银灰' },
+    Z: { color: '#9aa86a', name: '灰绿' }
   };
-  var FALLBACK_COLORS = ['#5c97e8', '#f2b544', '#4fb3a3', '#8a79e0', '#86c267', '#e78fb0', '#ef8a5a', '#b9c4d4'];
+  var FALLBACK_COLORS = ['#ef8a5a', '#57b8d9', '#a6b84e', '#c49be8', '#7fd3b5', '#b56b9f'];
   var BEST_KEY = 'wig.rush.best.v1';
+  var LAST_KEY = 'wig.rush.last.v1';
 
   var pageEl = document.getElementById('page');
   var grid = document.getElementById('grid');
@@ -24,19 +43,36 @@
   var bestEl = document.getElementById('bestVal');
   var undoBtn = document.getElementById('undoBtn');
   var resetBtn = document.getElementById('resetBtn');
+  var selectBtn = document.getElementById('selectBtn');
   var hintEl = document.getElementById('hintLine');
   var pieceCountEl = document.getElementById('pieceCount');
   var parSideEl = document.getElementById('parSide');
+  var levelNameEl = document.getElementById('levelName');
+  var levelNoteEl = document.getElementById('levelNote');
+  var levelFootEl = document.getElementById('levelFoot');
+  var progressTextEl = document.getElementById('progressText');
+  var progressFillEl = document.getElementById('progressFill');
+  var progressBarEl = document.getElementById('progressBar');
+  var selectLayer = document.getElementById('selectLayer');
+  var selectBody = document.getElementById('selectBody');
+  var selectCloseBtn = document.getElementById('selectCloseBtn');
+  var selectProgressText = document.getElementById('selectProgressText');
+  var selectProgressBar = document.getElementById('selectProgressBar');
+  var selectProgressFill = document.getElementById('selectProgressFill');
   var winLayer = document.getElementById('winLayer');
   var confettiEl = document.getElementById('confetti');
   var winDescEl = document.getElementById('winDesc');
   var winMovesEl = document.getElementById('winMoves');
   var winParEl = document.getElementById('winPar');
   var winBestEl = document.getElementById('winBest');
+  var winPrimaryBtn = document.getElementById('winPrimaryBtn');
   var playAgainBtn = document.getElementById('playAgainBtn');
+  var winSelectBtn = document.getElementById('winSelectBtn');
 
   var levels = Array.isArray(window.RUSH_LEVELS) ? window.RUSH_LEVELS : [];
-  var level = levels[0];
+  var packDefs = Array.isArray(window.RUSH_PACKS) ? window.RUSH_PACKS : [];
+  var level = levels[0] || null;
+  var currentIndex = 0;
 
   var N = 6;
   var pieces = [];
@@ -50,18 +86,19 @@
   var winTimer = null;
   var cellPx = 0;
   var best = null;
+  var selectOpen = false;
 
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  /* ---------- 最佳成绩存档 ---------- */
+  /* ---------- 最佳成绩与进度存档 ---------- */
 
   function readStore() {
     try {
       var raw = window.localStorage.getItem(BEST_KEY);
       var data = raw ? JSON.parse(raw) : null;
-      return data && typeof data === 'object' ? data : {};
+      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
     } catch (_) {
       return {};
     }
@@ -75,15 +112,105 @@
     }
   }
 
-  function loadBest() {
-    var value = readStore()[level.id];
+  function validBest(value) {
     return Number.isInteger(value) && value > 0 ? value : null;
+  }
+
+  function getBestFor(id) {
+    return validBest(readStore()[id]);
+  }
+
+  function loadBest() {
+    return level ? getBestFor(level.id) : null;
   }
 
   function saveBest(value) {
     var data = readStore();
     data[level.id] = value;
     writeStore(data);
+  }
+
+  function completedCount() {
+    var store = readStore();
+    var done = 0;
+    levels.forEach(function (lv) {
+      if (validBest(store[lv.id]) != null) done++;
+    });
+    return done;
+  }
+
+  function readLast() {
+    try {
+      var raw = window.localStorage.getItem(LAST_KEY);
+      if (raw == null) return null;
+      var value = parseInt(raw, 10);
+      return Number.isInteger(value) ? value : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveLast(index) {
+    try {
+      window.localStorage.setItem(LAST_KEY, String(index));
+    } catch (_) {
+      /* 隐私模式或存储被禁用时忽略 */
+    }
+  }
+
+  /* ---------- 关卡与题库 ---------- */
+
+  function getPackDefs() {
+    if (packDefs.length) return packDefs;
+    var seen = {};
+    var out = [];
+    levels.forEach(function (lv) {
+      var id = lv.pack || 'all';
+      if (!seen[id]) {
+        seen[id] = true;
+        out.push({ id: id, label: '题库', name: '关卡', desc: '' });
+      }
+    });
+    return out;
+  }
+
+  function packOf(lv) {
+    var id = lv.pack || 'all';
+    var defs = getPackDefs();
+    for (var i = 0; i < defs.length; i++) {
+      if (defs[i].id === id) return defs[i];
+    }
+    return { id: id, label: '题库', name: '关卡', desc: '' };
+  }
+
+  function getPackLevels(packId) {
+    var out = [];
+    levels.forEach(function (lv, i) {
+      if ((lv.pack || 'all') === packId) out.push({ lv: lv, index: i });
+    });
+    return out;
+  }
+
+  function resolveInitialIndex() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var raw = params.get('level');
+      if (raw != null) {
+        var n = parseInt(raw, 10);
+        if (Number.isInteger(n) && n >= 1 && n <= levels.length) return n - 1;
+      }
+    } catch (_) { /* 忽略 */ }
+    var last = readLast();
+    if (last != null && last >= 0 && last < levels.length) return last;
+    return 0;
+  }
+
+  function syncUrl() {
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname + '?level=' + (currentIndex + 1));
+      }
+    } catch (_) { /* 忽略 */ }
   }
 
   /* ---------- 关卡解析与棋盘构建 ---------- */
@@ -109,21 +236,22 @@
       var r1 = Math.max.apply(null, cells.map(function (x) { return x[0]; }));
       var c1 = Math.max.apply(null, cells.map(function (x) { return x[1]; }));
       var orient = r0 === r1 ? 'h' : 'v';
+      var len = Math.max(r1 - r0 + 1, c1 - c0 + 1);
       var style = PIECE_STYLE[id] || {
         color: FALLBACK_COLORS[fallbackIndex++ % FALLBACK_COLORS.length],
-        name: (cells.length > 2 ? '卡车 ' : '车辆 ') + id
+        name: '车辆 ' + id + ' '
       };
       return {
         id: id,
         orient: orient,
-        len: Math.max(r1 - r0 + 1, c1 - c0 + 1),
+        len: len,
         row: r0,
         col: c0,
         startRow: r0,
         startCol: c0,
         isTarget: id === (lv.target || 'A'),
         color: style.color,
-        name: style.name,
+        name: style.name + (len > 2 ? '卡车' : '小车'),
         el: null
       };
     });
@@ -264,6 +392,15 @@
     undoBtn.disabled = history.length === 0 || phase !== 'playing';
   }
 
+  function updateProgress() {
+    var done = completedCount();
+    var total = levels.length;
+    progressTextEl.textContent = done + ' / ' + total;
+    progressFillEl.style.width = total ? (done / total * 100) + '%' : '0%';
+    progressBarEl.setAttribute('aria-valuemax', String(total));
+    progressBarEl.setAttribute('aria-valuenow', String(done));
+  }
+
   function updateHint() {
     if (phase === 'exiting') {
       hintEl.textContent = '红色小车正在驶出出口…';
@@ -299,6 +436,205 @@
       if (p && p.el) p.el.focus({ preventScroll: true });
     }
     updateHint();
+  }
+
+  /* ---------- 关卡加载 / 选关弹窗 ---------- */
+
+  function loadLevel(index, focusBoard) {
+    if (index < 0 || index >= levels.length) return;
+    if (winTimer) {
+      clearTimeout(winTimer);
+      winTimer = null;
+    }
+    currentIndex = index;
+    level = levels[index];
+    phase = 'playing';
+    moves = 0;
+    history = [];
+    selectedId = null;
+    activeKeyMove = null;
+    drag = null;
+
+    parseLevel(level);
+    best = loadBest();
+
+    var pack = packOf(level);
+    var packLevels = getPackLevels(pack.id);
+    var firstIdx = packLevels.length ? packLevels[0].index : index;
+    var lastIdx = packLevels.length ? packLevels[packLevels.length - 1].index : index;
+    levelLabel.textContent = '第 ' + (index + 1) + ' 关 · ' + level.name;
+    parEl.textContent = String(level.par);
+    parSideEl.textContent = String(level.par);
+    pieceCountEl.textContent = String(pieces.length);
+    levelNameEl.textContent = level.name;
+    levelNoteEl.textContent = level.blurb || '';
+    levelFootEl.textContent = pack.label + '「' + pack.name + '」· 第 ' + (firstIdx + 1) +
+      (lastIdx > firstIdx ? '–' + (lastIdx + 1) : '') + ' 关';
+
+    grid.classList.remove('is-win');
+    board.classList.remove('is-win');
+    stage.classList.remove('is-win');
+    winLayer.hidden = true;
+    confettiEl.innerHTML = '';
+    if (!selectOpen) pageEl.inert = false;
+
+    buildBoard();
+    layout(false);
+    updateHud();
+    updateHint();
+    updateProgress();
+    saveLast(index);
+    syncUrl();
+
+    if (focusBoard && target && target.el) {
+      target.el.focus({ preventScroll: true });
+    }
+  }
+
+  function buildLevelTile(item, store) {
+    var idx = item.index;
+    var lv = item.lv;
+    var doneBest = validBest(store[lv.id]);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'level-tile' + (doneBest != null ? ' is-done' : '') + (idx === currentIndex ? ' is-current' : '');
+    btn.dataset.index = String(idx);
+    btn.title = '第 ' + (idx + 1) + ' 关 · ' + lv.name;
+    if (idx === currentIndex) btn.setAttribute('aria-current', 'true');
+    btn.setAttribute('aria-label', '第 ' + (idx + 1) + ' 关，' + lv.name + '，' +
+      (doneBest != null ? '已通关，最佳 ' + doneBest + ' 步' : '未通关') + '，最少 ' + lv.par + ' 步');
+
+    var top = document.createElement('span');
+    top.className = 'tile-top';
+    var no = document.createElement('span');
+    no.className = 'tile-no';
+    no.textContent = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+    top.appendChild(no);
+
+    var check = document.createElement('span');
+    check.className = 'tile-check';
+    check.setAttribute('aria-hidden', 'true');
+    check.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    top.appendChild(check);
+
+    var name = document.createElement('span');
+    name.className = 'tile-name';
+    name.textContent = lv.name;
+
+    var meta = document.createElement('span');
+    meta.className = 'tile-meta';
+    meta.textContent = doneBest != null ? '最佳 ' + doneBest + ' 步' : '最少 ' + lv.par + ' 步';
+
+    btn.appendChild(top);
+    btn.appendChild(name);
+    btn.appendChild(meta);
+    btn.addEventListener('click', function () { onLevelTileClick(idx); });
+    return btn;
+  }
+
+  function buildLevelSelect() {
+    var store = readStore();
+    var doneTotal = 0;
+    levels.forEach(function (lv) {
+      if (validBest(store[lv.id]) != null) doneTotal++;
+    });
+    selectProgressText.textContent = '已通关 ' + doneTotal + ' / ' + levels.length;
+    selectProgressFill.style.width = levels.length ? (doneTotal / levels.length * 100) + '%' : '0%';
+    selectProgressBar.setAttribute('aria-valuemax', String(levels.length));
+    selectProgressBar.setAttribute('aria-valuenow', String(doneTotal));
+
+    selectBody.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    var rendered = {};
+
+    function appendPack(pack) {
+      var items = getPackLevels(pack.id);
+      if (!items.length || rendered[pack.id]) return;
+      rendered[pack.id] = true;
+      var packDone = 0;
+      items.forEach(function (it) {
+        if (validBest(store[it.lv.id]) != null) packDone++;
+      });
+
+      var section = document.createElement('section');
+      section.className = 'pack';
+      section.setAttribute('aria-label', pack.label + ' ' + pack.name);
+
+      var head = document.createElement('div');
+      head.className = 'pack-head';
+      var title = document.createElement('div');
+      title.className = 'pack-title';
+      var label = document.createElement('span');
+      label.className = 'pack-label';
+      label.textContent = pack.label;
+      var name = document.createElement('h3');
+      name.className = 'pack-name';
+      name.textContent = pack.name;
+      title.appendChild(label);
+      title.appendChild(name);
+      if (pack.desc) {
+        var desc = document.createElement('p');
+        desc.className = 'pack-desc';
+        desc.textContent = pack.desc;
+        title.appendChild(desc);
+      }
+      var count = document.createElement('span');
+      count.className = 'pack-count';
+      count.textContent = packDone + ' / ' + items.length;
+      head.appendChild(title);
+      head.appendChild(count);
+
+      var gridEl = document.createElement('div');
+      gridEl.className = 'level-grid';
+      items.forEach(function (it) {
+        gridEl.appendChild(buildLevelTile(it, store));
+      });
+      section.appendChild(head);
+      section.appendChild(gridEl);
+      frag.appendChild(section);
+    }
+
+    getPackDefs().forEach(appendPack);
+    levels.forEach(function (lv) {
+      var id = lv.pack || 'all';
+      if (!rendered[id]) appendPack(packOf(lv));
+    });
+    selectBody.appendChild(frag);
+  }
+
+  function openSelect() {
+    if (selectOpen || !levels.length) return;
+    if (!winLayer.hidden) resetGame();
+    buildLevelSelect();
+    selectOpen = true;
+    selectLayer.hidden = false;
+    pageEl.inert = true;
+
+    var currentTile = selectBody.querySelector('.level-tile.is-current');
+    var focusTarget = currentTile || selectCloseBtn;
+    if (focusTarget && focusTarget.focus) focusTarget.focus({ preventScroll: true });
+    if (currentTile && currentTile.scrollIntoView) {
+      currentTile.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function closeSelect(restoreFocus) {
+    if (!selectOpen) return;
+    selectOpen = false;
+    selectLayer.hidden = true;
+    pageEl.inert = false;
+    if (restoreFocus !== false && selectBtn) {
+      selectBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function onLevelTileClick(index) {
+    if (index === currentIndex) {
+      closeSelect();
+      return;
+    }
+    closeSelect();
+    loadLevel(index);
   }
 
   /* ---------- 拖动 ---------- */
@@ -445,9 +781,22 @@
 
   function onKeyDown(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (selectOpen) {
+      if (e.key === 'Escape' || e.key === 'l' || e.key === 'L') {
+        e.preventDefault();
+        closeSelect();
+      }
+      return;
+    }
     if (phase !== 'playing') return;
 
     var key = e.key;
+    if (key === 'l' || key === 'L') {
+      e.preventDefault();
+      openSelect();
+      return;
+    }
     if (key === 'r' || key === 'R') {
       e.preventDefault();
       resetGame();
@@ -523,7 +872,7 @@
     stage.classList.remove('is-win');
     winLayer.hidden = true;
     confettiEl.innerHTML = '';
-    pageEl.inert = false;
+    if (!selectOpen) pageEl.inert = false;
 
     layout();
     requestAnimationFrame(function () {
@@ -548,6 +897,7 @@
     if (record) {
       best = moves;
       saveBest(best);
+      updateProgress();
     }
     updateHud();
     updateHint();
@@ -586,6 +936,12 @@
         (record ? '；不过已经刷新了你的最佳记录。' : '，还能再精简一些。');
     }
 
+    var hasNext = currentIndex < levels.length - 1;
+    winPrimaryBtn.textContent = hasNext
+      ? '下一关 · ' + levels[currentIndex + 1].name
+      : '再玩一次';
+    playAgainBtn.hidden = !hasNext;
+
     winDescEl.textContent = desc;
     winMovesEl.textContent = String(moves);
     winParEl.textContent = String(level.par);
@@ -594,9 +950,10 @@
 
     winLayer.hidden = false;
     pageEl.inert = true;
-    playAgainBtn.focus({ preventScroll: true });
+    winPrimaryBtn.focus({ preventScroll: true });
     updateHud();
     updateHint();
+    updateProgress();
   }
 
   function buildConfetti() {
@@ -627,21 +984,6 @@
       return;
     }
 
-    parseLevel(level);
-    best = loadBest();
-
-    levelLabel.textContent = '第 1 关 · ' + level.name;
-    parEl.textContent = String(level.par);
-    parSideEl.textContent = String(level.par);
-    pieceCountEl.textContent = String(pieces.length);
-    document.querySelector('.level-name').textContent = level.name;
-    document.querySelector('.level-note').textContent = level.blurb || '';
-
-    buildBoard();
-    layout(false);
-    updateHud();
-    updateHint();
-
     grid.addEventListener('pointerdown', onGridPointerDown);
     document.addEventListener('pointermove', onPointerMove, { passive: true });
     document.addEventListener('pointerup', finishDrag);
@@ -650,7 +992,29 @@
     document.addEventListener('keydown', onKeyDown);
     undoBtn.addEventListener('click', undo);
     resetBtn.addEventListener('click', resetGame);
-    playAgainBtn.addEventListener('click', resetGame);
+    selectBtn.addEventListener('click', openSelect);
+    selectCloseBtn.addEventListener('click', function () { closeSelect(); });
+    selectLayer.addEventListener('click', function (e) {
+      if (e.target === selectLayer) closeSelect();
+    });
+    playAgainBtn.addEventListener('click', function () {
+      resetGame();
+      resetBtn.focus({ preventScroll: true });
+    });
+    winPrimaryBtn.addEventListener('click', function () {
+      if (currentIndex < levels.length - 1) {
+        loadLevel(currentIndex + 1, true);
+      } else {
+        resetGame();
+        resetBtn.focus({ preventScroll: true });
+      }
+    });
+    winSelectBtn.addEventListener('click', function () {
+      resetGame();
+      openSelect();
+    });
+
+    loadLevel(resolveInitialIndex());
 
     if (window.ResizeObserver) {
       new ResizeObserver(function () {
