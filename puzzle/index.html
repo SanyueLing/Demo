@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3ead9">
+<title>高峰时刻 · Rush Hour</title>
+<meta name="description" content="Rush Hour 滑块解谜小游戏：挪开车流，把红色小车从右侧出口开出去。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23262c36'/%3E%3Crect x='10' y='24' width='30' height='16' rx='6' fill='%23e64833'/%3E%3Cpath d='M42 32h12m0 0-5-5m5 5-5 5' fill='none' stroke='%23ffd98a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page" id="page">
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <rect width="48" height="48" rx="15" fill="#262c36"/>
+          <rect x="8" y="18" width="24" height="12" rx="4.5" fill="#e64833"/>
+          <rect x="15" y="21" width="8" height="6" rx="2" fill="rgba(255,255,255,.32)"/>
+          <path d="M30 24h9m0 0-3.2-3.2M39 24l-3.2 3.2" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="eyebrow">WIG 小游戏 · 拼图解谜</p>
+        <h1>高峰时刻<span class="title-en">Rush Hour</span></h1>
+      </div>
+    </div>
+    <p class="tagline">挪开车流，把红色小车从右侧出口开出去。</p>
+  </header>
+
+  <div class="game">
+    <section class="play" aria-label="游戏区">
+      <div class="hud">
+        <div class="level-chip">
+          <span class="level-dot" aria-hidden="true"></span>
+          <span id="levelLabel">第 1 关 · 放学路上</span>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>步数</dt><dd id="movesVal">0</dd></div>
+          <div class="stat"><dt>最少</dt><dd id="parVal">8</dd></div>
+          <div class="stat"><dt>最佳</dt><dd id="bestVal">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <div class="board" id="board">
+          <div class="grid" id="grid" aria-label="6 × 6 棋盘"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="undoBtn" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+          <span>撤销</span>
+          <kbd>U</kbd>
+        </button>
+        <button class="btn btn-dark" id="resetBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+          <span>重新开始</span>
+          <kbd>R</kbd>
+        </button>
+      </div>
+      <p class="hint-line" id="hintLine" aria-live="polite">拖动车辆，或点选车辆后用方向键移动。</p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>怎么玩</h2>
+        <ol class="how">
+          <li>
+            <span class="how-no">01</span>
+            <div>
+              <strong>拖动车辆</strong>
+              <p>按住车身，沿它的朝向左右或上下滑动；不能穿过其他车辆。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">02</span>
+            <div>
+              <strong>点选 + 方向键</strong>
+              <p>点一下车辆，再用 ← → ↑ ↓ 逐格移动；同一辆车连续同向只计 1 步。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">03</span>
+            <div>
+              <strong>开出出口</strong>
+              <p>把红色小车滑到第 3 行最右侧，从右侧「出口」驶出即可过关。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card card-level">
+        <h2>本关</h2>
+        <p class="level-name">放学路上</p>
+        <p class="level-note">校门口堵成一团，先把红色小车送出去。</p>
+        <dl class="level-facts">
+          <div><dt>棋盘</dt><dd>6 × 6</dd></div>
+          <div><dt>车辆</dt><dd id="pieceCount">8</dd></div>
+          <div><dt>最少步数</dt><dd id="parSide">8</dd></div>
+        </dl>
+        <p class="level-foot">共 1 关 · 更多关卡制作中</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="win-layer" id="winLayer" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="win-card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+    </div>
+    <p class="eyebrow">成功脱困</p>
+    <h2 id="winTitle">道路畅通！</h2>
+    <p class="win-desc" id="winDesc"></p>
+    <dl class="win-stats">
+      <div><dt>本局步数</dt><dd id="winMoves">0</dd></div>
+      <div><dt>最少步数</dt><dd id="winPar">8</dd></div>
+      <div><dt>历史最佳</dt><dd id="winBest">0</dd></div>
+    </dl>
+    <button class="btn btn-dark btn-wide" id="playAgainBtn" type="button">再玩一次</button>
+  </div>
+</div>
+
+<noscript><p class="noscript">需要启用 JavaScript 才能游玩本页游戏。</p></noscript>
+<script src="levels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
