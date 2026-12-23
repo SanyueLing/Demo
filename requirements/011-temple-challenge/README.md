@@ -2,7 +2,7 @@
 
 - 页面：`/temple/`（[temple/index.html](../../temple/index.html)）
 - 类型：连续四关的解谜合集页面（Rush Hour → 解文说字 → 引光阵 → 加也笔记）
-- 状态：已完成并验证，待发布
+- 状态：已完成并验证，已发布（commit `cf49806`）
 
 ## 一、需求内容（原文）
 

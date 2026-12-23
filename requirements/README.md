@@ -14,4 +14,4 @@
 | 008 | 镜面光路规则变更（障碍物 / 最少镜数 / 镜子复用 / 超限提示） | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容、提示引导 | [008-puzzle2-obstacles-mirror-reuse](008-puzzle2-obstacles-mirror-reuse/README.md) |
 | 009 | 寻宝小径（回合制寻宝交互小游戏） | 已完成 | 展示（主）、互动（主）、导航、叙事内容、提示引导、元交互 | [009-treasure-run-game](009-treasure-run-game/README.md) |
 | 010 | 寻宝小径体验调整（移动动画 / 攻击后停留 5 回合 / 单敌人远距离出生） | 已完成 | 展示（主）、互动（主）、叙事内容、提示引导、元交互 | [010-treasure-run-motion-rest-enemy](010-treasure-run-motion-rest-enemy/README.md) |
-| 011 | 神庙挑战（Rush Hour / 解文说字 / 引光阵 / 加也笔记 四谜题合集） | 已完成（待发布） | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容、提示引导、元交互 | [011-temple-challenge](011-temple-challenge/README.md) |
+| 011 | 神庙挑战（Rush Hour / 解文说字 / 引光阵 / 加也笔记 四谜题合集） | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容、提示引导、元交互 | [011-temple-challenge](011-temple-challenge/README.md) |
