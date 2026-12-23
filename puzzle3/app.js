@@ -104,6 +104,8 @@
   var toastTimer = null;
   var resultTimer = null;
   var showToken = 0;
+  var animationToken = 0;
+  var isAnimating = false;
   var currentResult = null;
 
   function escapeHtml(text) {
@@ -171,8 +173,7 @@
     }
   }
 
-  function renderCells() {
-    var state = game.state;
+  function renderCells(state) {
     var idx = 0;
     for (var row = 0; row < state.size; row++) {
       var y = state.size - 1 - row;
@@ -191,7 +192,10 @@
         if (isExit) classes.push('is-exit');
         if (chest) classes.push('is-chest', 'is-' + chest.tier);
         if (trap) classes.push('is-trap');
-        if (enemy) classes.push('is-enemy');
+        if (enemy) {
+          classes.push('is-enemy');
+          if (enemy.rest > 0) classes.push('is-resting');
+        }
         if (isPlayer) classes.push('is-player');
         if (isReachable(state, x, y)) classes.push('is-reachable');
 
@@ -202,8 +206,10 @@
           icon = ICON_PLAYER;
           aria = (chest ? TIER_NAMES[chest.tier] + '，' : '') + '你的角色 (' + x + ', ' + y + ')';
         } else if (enemy) {
-          icon = ICON_ENEMY;
-          aria = '敌人 (' + x + ', ' + y + ')' + (isExit ? '，站在出口上' : '');
+          icon = ICON_ENEMY + (enemy.rest > 0 ? '<span class="rest-tag">休 ' + enemy.rest + '</span>' : '');
+          aria = '敌人 (' + x + ', ' + y + ')' +
+            (enemy.rest > 0 ? '，攻击后原地停留中，剩余 ' + enemy.rest + ' 回合' : '') +
+            (isExit ? '，站在出口上' : '');
         } else if (chest) {
           icon = ICON_CHEST;
           aria = TIER_NAMES[chest.tier] + ' (' + x + ', ' + y + ')，未开启';
@@ -224,8 +230,7 @@
     }
   }
 
-  function renderLoot() {
-    var state = game.state;
+  function renderLoot(state) {
     if (!state.loot.length) {
       els.lootList.innerHTML = '';
       els.lootEmpty.hidden = false;
@@ -244,8 +249,7 @@
     els.lootList.innerHTML = html;
   }
 
-  function renderLog() {
-    var state = game.state;
+  function renderLog(state) {
     if (!state.log.length) {
       els.logList.innerHTML = '';
       els.logEmpty.hidden = false;
@@ -263,8 +267,8 @@
     els.logList.innerHTML = html;
   }
 
-  function render() {
-    var state = game.state;
+  function render(state) {
+    state = state || game.state;
     els.turnVal.textContent = '第 ' + state.turn + ' 回合';
 
     var hearts = '';
@@ -290,9 +294,9 @@
     els.wealthMeter.setAttribute('aria-valuetext', reached ? '已达标，快去出口' : '还差 ' + need + ' 达到 ' + target);
 
     els.arena.dataset.status = state.status;
-    renderLoot();
-    renderLog();
-    renderCells();
+    renderLoot(state);
+    renderLog(state);
+    renderCells(state);
   }
 
   function setHint(text, tone) {
@@ -357,8 +361,115 @@
     return { text: parts.join(' '), tone: tone };
   }
 
-  function openResult() {
-    var state = game.state;
+  function cellNode(x, y) {
+    var size = game.state.size;
+    return cellEls[(size - 1 - y) * size + x] || null;
+  }
+
+  function wait(ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
+  }
+
+  function animateMove(motion) {
+    var fromCell = cellNode(motion.from.x, motion.from.y);
+    var toCell = cellNode(motion.to.x, motion.to.y);
+    if (!fromCell || !toCell) return;
+    var entity = toCell.querySelector('.entity');
+    if (!entity || typeof entity.animate !== 'function') return;
+    var fromRect = fromCell.getBoundingClientRect();
+    var toRect = toCell.getBoundingClientRect();
+    var dx = fromRect.left - toRect.left;
+    var dy = fromRect.top - toRect.top;
+    var duration = motion.type === 'player-move' ? 200 : 150;
+    entity.animate(
+      [
+        { transform: 'translate(' + dx + 'px, ' + dy + 'px)' },
+        { transform: 'translate(0, 0)' }
+      ],
+      { duration: duration, easing: 'cubic-bezier(0.22, 0.82, 0.3, 1)' }
+    );
+  }
+
+  function animateAttack(motion) {
+    var enemyCell = cellNode(motion.from.x, motion.from.y);
+    var playerCell = cellNode(motion.target.x, motion.target.y);
+    var enemyEntity = enemyCell ? enemyCell.querySelector('.entity') : null;
+    var playerEntity = playerCell ? playerCell.querySelector('.entity') : null;
+    if (enemyEntity && playerEntity && typeof enemyEntity.animate === 'function') {
+      var enemyRect = enemyCell.getBoundingClientRect();
+      var playerRect = playerCell.getBoundingClientRect();
+      var dx = (playerRect.left - enemyRect.left) * 0.34;
+      var dy = (playerRect.top - enemyRect.top) * 0.34;
+      enemyEntity.animate(
+        [
+          { transform: 'translate(0, 0) scale(1)' },
+          { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(1.12)', offset: 0.45 },
+          { transform: 'translate(0, 0) scale(1)' }
+        ],
+        { duration: 340, easing: 'ease-out' }
+      );
+    }
+    if (playerEntity && typeof playerEntity.animate === 'function') {
+      playerEntity.animate(
+        [
+          { transform: 'translate(0, 0)' },
+          { transform: 'translate(-5px, 0)', offset: 0.25 },
+          { transform: 'translate(5px, 0)', offset: 0.55 },
+          { transform: 'translate(-3px, 0)', offset: 0.8 },
+          { transform: 'translate(0, 0)' }
+        ],
+        { duration: 340, easing: 'ease-out' }
+      );
+    }
+    if (playerCell) {
+      playerCell.classList.add('is-hit');
+      setTimeout(function () { playerCell.classList.remove('is-hit'); }, 400);
+    }
+    els.hpVal.classList.add('is-hit');
+    setTimeout(function () { els.hpVal.classList.remove('is-hit'); }, 400);
+  }
+
+  async function playFrames(res, token) {
+    var frames = res.frames || [];
+    var chestShown = false;
+    for (var i = 0; i < frames.length; i++) {
+      if (token !== animationToken) return;
+      var frame = frames[i];
+      render(frame.state);
+      var motion = frame.motion;
+      var waitMs = 0;
+      if (motion && (motion.type === 'player-move' || motion.type === 'move')) {
+        animateMove(motion);
+        waitMs = motion.type === 'player-move' ? 380 : 270;
+      } else if (motion && motion.type === 'attack') {
+        animateAttack(motion);
+        waitMs = 480;
+      } else if (motion && motion.type === 'enemy-wait') {
+        waitMs = 200;
+      } else if (motion && motion.type === 'turn-skip') {
+        waitMs = 260;
+      }
+      if (motion && motion.type === 'player-move' && res.chest && !chestShown) {
+        showChestToast(res);
+        chestShown = true;
+      }
+      if (waitMs > 0) {
+        await wait(waitMs);
+        if (token !== animationToken) return;
+      }
+    }
+    if (token !== animationToken) return;
+    render(game.state);
+    if (res.chest && !chestShown) showChestToast(res);
+    var hint = hintForResult(res);
+    setHint(hint.text, hint.tone);
+    isAnimating = false;
+    if (res.status === 'won' || res.status === 'lost') scheduleResult(res);
+  }
+
+  function openResult() {    var state = game.state;
     var won = state.status === 'won';
     els.resultLayer.dataset.status = won ? 'won' : 'lost';
     els.resultBadge.innerHTML = won ? BADGE_WIN : BADGE_LOSE;
@@ -399,6 +510,8 @@
 
   function startNewMap() {
     showToken++;
+    animationToken++;
+    isAnimating = false;
     if (resultTimer) {
       clearTimeout(resultTimer);
       resultTimer = null;
@@ -413,7 +526,7 @@
     currentResult = null;
     game.newMap();
     buildGrid();
-    render();
+    render(game.state);
     setHint(DEFAULT_HINT, '');
     els.newMapBtn.focus();
   }
@@ -421,6 +534,7 @@
   els.grid.addEventListener('click', function (ev) {
     var cellEl = ev.target && ev.target.closest ? ev.target.closest('.cell') : null;
     if (!cellEl || !els.grid.contains(cellEl)) return;
+    if (isAnimating) return;
     var state = game.state;
     if (state.status !== 'playing') {
       setHint(ENDED_HINT, 'warn');
@@ -435,11 +549,21 @@
       return;
     }
     currentResult = res;
-    render();
-    if (res.chest) showChestToast(res);
-    var hint = hintForResult(res);
-    setHint(hint.text, hint.tone);
-    if (res.status === 'won' || res.status === 'lost') scheduleResult(res);
+    if (prefersReducedMotion()) {
+      render(game.state);
+      if (res.chest) showChestToast(res);
+      var hint = hintForResult(res);
+      setHint(hint.text, hint.tone);
+      if (res.status === 'won' || res.status === 'lost') scheduleResult(res);
+      return;
+    }
+    var token = ++animationToken;
+    isAnimating = true;
+    playFrames(res, token).catch(function () {
+      if (token !== animationToken) return;
+      isAnimating = false;
+      render(game.state);
+    });
   });
 
   els.newMapBtn.addEventListener('click', startNewMap);
@@ -471,8 +595,12 @@
   });
 
   buildGrid();
-  render();
+  render(game.state);
   setHint(DEFAULT_HINT, '');
 
-  window.TreasureRun = { game: game, refresh: render };
+  window.TreasureRun = {
+    game: game,
+    refresh: function () { render(game.state); },
+    isAnimating: function () { return isAnimating; }
+  };
 })();

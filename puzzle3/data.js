@@ -3,14 +3,18 @@
  *
  * 宝箱档位、宝物候选集与随机价值范围；地图生成器的数量规则也集中在这里。
  * 同一档位的宝物文本可重复出现，价值在各自范围内随机取整数。
+ * 敌人固定 1 名，初始位置与玩家的曼哈顿距离至少为 enemyStartMinDistance；
+ * 敌人攻击后原地停留 enemyAttackRestTurns 个回合，期间不移动也不攻击。
  */
 window.TREASURE_DATA = {
   gridSize: 10,
   playerHp: 3,
   winThreshold: 1000,
 
-  enemyCountMin: 2,
-  enemyCountMax: 4,
+  enemyCountMin: 1,
+  enemyCountMax: 1,
+  enemyStartMinDistance: 10,
+  enemyAttackRestTurns: 5,
   trapCountMin: 4,
   trapCountMax: 7,
 

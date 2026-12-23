@@ -2,8 +2,10 @@
  * 寻宝小径 · 游戏引擎（不依赖 DOM）
  *
  * 坐标约定：x 向右、y 向上，(0,0) 为左下角格子。
- * 地图随机生成：1–2 金宝箱、2–5 银宝箱、2–5 铜宝箱、2–4 敌人、4–7 陷阱、1 玩家、1 出口。
- * 玩家每回合 1 步；敌人每回合 2 个行动点（相邻优先攻击并结束该敌人回合，否则向玩家移动）。
+ * 地图随机生成：1–2 金宝箱、2–5 银宝箱、2–5 铜宝箱、1 敌人（远离玩家）、4–7 陷阱、1 玩家、1 出口。
+ * 玩家每回合 1 步；敌人每回合 2 个行动点（相邻优先攻击并结束该敌人回合，否则向玩家移动）；
+ * 敌人攻击后原地停留 data.enemyAttackRestTurns 个回合，期间不移动也不攻击。
+ * moveTo 的结果附带 frames 时间线，供界面按顺序播放玩家 / 敌人移动与攻击动画。
  */
 (function (global) {
   'use strict';
@@ -70,6 +72,15 @@
     state.log.push({ turn: state.turn, text: text, kind: kind || 'info' });
   }
 
+  function cloneState(state) {
+    return JSON.parse(JSON.stringify(state));
+  }
+
+  function pushFrame(frames, state, motion) {
+    if (!frames) return;
+    frames.push({ state: cloneState(state), motion: motion || null });
+  }
+
   function rollLoot(random, data, chests, threshold) {
     var total = 0;
     var attempt, i;
@@ -99,6 +110,7 @@
   function generateMap(random, data) {
     var size = data.gridSize;
     var threshold = data.winThreshold;
+    var enemyMinDistance = data.enemyStartMinDistance != null ? data.enemyStartMinDistance : 4;
     var attempt;
 
     for (attempt = 0; attempt < 200; attempt++) {
@@ -119,10 +131,10 @@
       var ok = true;
       for (var ei = 0; ei < enemyCount; ei++) {
         var ec = takeCell(pool, function (c) {
-          return manhattan(c, playerCell) >= 4 && manhattan(c, exitCell) >= 2;
+          return manhattan(c, playerCell) >= enemyMinDistance && manhattan(c, exitCell) >= 2;
         });
         if (!ec) { ok = false; break; }
-        enemies.push({ x: ec.x, y: ec.y, skip: 0 });
+        enemies.push({ x: ec.x, y: ec.y, skip: 0, rest: 0 });
       }
       if (!ok) continue;
 
@@ -243,28 +255,52 @@
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
   }
 
-  function resolveEnemyPhase(state) {
+  function resolveEnemyPhase(state, frames, data) {
     for (var i = 0; i < state.enemies.length; i++) {
       if (state.status !== 'playing') return;
       var e = state.enemies[i];
       if (e.skip > 0) {
         e.skip--;
         addLog(state, '敌人被陷阱困住，本回合无法行动。', 'enemy-skip');
+        pushFrame(frames, state, { type: 'enemy-wait', enemyIndex: i, reason: 'trap' });
+        continue;
+      }
+      if (e.rest > 0) {
+        var restAfter = e.rest - 1;
+        addLog(
+          state,
+          restAfter > 0
+            ? '敌人攻击后原地停留，本回合不行动（剩余 ' + restAfter + ' 回合）。'
+            : '敌人攻击后原地停留，本回合不行动，下回合恢复行动。',
+          'enemy-rest'
+        );
+        e.rest = restAfter;
+        pushFrame(frames, state, { type: 'enemy-wait', enemyIndex: i, reason: 'rest' });
         continue;
       }
       for (var ap = 0; ap < 2; ap++) {
         if (state.status !== 'playing') return;
         if (isAdjacent(e, state.player)) {
           state.hp = Math.max(0, state.hp - 1);
+          e.rest = data.enemyAttackRestTurns != null ? data.enemyAttackRestTurns : 5;
           addLog(state, '敌人发动攻击，你受到了 1 点伤害（剩余生命 ' + state.hp + '）。', 'damage');
           if (state.hp <= 0) {
             state.status = 'lost';
             addLog(state, '你被敌人击倒了。', 'lose');
           }
+          pushFrame(frames, state, {
+            type: 'attack',
+            enemyIndex: i,
+            from: { x: e.x, y: e.y },
+            target: { x: state.player.x, y: state.player.y },
+            hpAfter: state.hp,
+            status: state.status
+          });
           break;
         }
         var step = bfsNextStep(state, e);
         if (!step) break;
+        var from = { x: e.x, y: e.y };
         e.x = step.x;
         e.y = step.y;
         var ti = trapIndexAt(state, e.x, e.y);
@@ -272,26 +308,42 @@
           state.traps.splice(ti, 1);
           e.skip = 1;
           addLog(state, '敌人踩中了陷阱，本回合剩余行动中止，下个回合跳过。', 'enemy-trap');
+          pushFrame(frames, state, {
+            type: 'move',
+            enemyIndex: i,
+            from: from,
+            to: { x: e.x, y: e.y },
+            trapTriggered: true
+          });
           break;
         }
+        pushFrame(frames, state, {
+          type: 'move',
+          enemyIndex: i,
+          from: from,
+          to: { x: e.x, y: e.y },
+          trapTriggered: false
+        });
       }
     }
   }
 
-  function settleTurnStart(state) {
+  function settleTurnStart(state, frames, data) {
     var guard = 0;
     while (state.status === 'playing' && guard++ < 60) {
       if (state.player.skip > 0) {
         state.player.skip--;
         addLog(state, '你被陷阱困住，跳过第 ' + state.turn + ' 回合。', 'player-skip');
-        resolveEnemyPhase(state);
+        pushFrame(frames, state, { type: 'turn-skip', actor: 'player', reason: 'trap' });
+        resolveEnemyPhase(state, frames, data);
         if (state.status !== 'playing') return;
         state.turn++;
         continue;
       }
       if (legalMoves(state).length === 0) {
         addLog(state, '四周被敌人堵住，第 ' + state.turn + ' 回合无法移动，自动跳过。', 'stuck');
-        resolveEnemyPhase(state);
+        pushFrame(frames, state, { type: 'turn-skip', actor: 'player', reason: 'stuck' });
+        resolveEnemyPhase(state, frames, data);
         if (state.status !== 'playing') return;
         state.turn++;
         continue;
@@ -300,7 +352,7 @@
     }
   }
 
-  function moveToImpl(state, x, y) {
+  function moveToImpl(state, x, y, data) {
     if (state.status !== 'playing') {
       return { ok: false, reason: 'ended', message: '本局已结束，请点击「新地图」再来一局。' };
     }
@@ -317,6 +369,8 @@
       return { ok: false, reason: 'enemy-blocking', message: '那个格子有敌人，无法移动过去。' };
     }
 
+    var frames = [];
+    var playerFrom = { x: p.x, y: p.y };
     var logStart = state.log.length;
     var result = {
       ok: true,
@@ -326,7 +380,8 @@
       exitBlocked: false,
       exitNeed: null,
       status: state.status,
-      events: []
+      events: [],
+      frames: frames
     };
 
     p.x = x;
@@ -351,24 +406,38 @@
       addLog(state, '你踩中了陷阱，陷阱消失，下个回合将被跳过。', 'trap');
     }
 
+    var playerMotion = {
+      type: 'player-move',
+      actor: 'player',
+      from: playerFrom,
+      to: { x: x, y: y },
+      chest: !!result.chest,
+      trapTriggered: result.trapTriggered,
+      exitBlocked: false
+    };
+
     if (x === state.exit.x && y === state.exit.y) {
       if (state.value > state.winThreshold) {
         state.status = 'won';
         addLog(state, '带着 ' + state.value + ' 价值的宝物抵达出口，成功脱出！', 'win');
+        pushFrame(frames, state, playerMotion);
         result.status = state.status;
         result.events = state.log.slice(logStart);
         return result;
       }
       result.exitBlocked = true;
       result.exitNeed = state.winThreshold - state.value + 1;
+      playerMotion.exitBlocked = true;
       addLog(state, '宝物价值还需增加 ' + result.exitNeed + '（需超过 ' + state.winThreshold + '）才能从出口离开。', 'exit');
     }
 
-    resolveEnemyPhase(state);
+    pushFrame(frames, state, playerMotion);
+    resolveEnemyPhase(state, frames, data);
     if (state.status === 'playing') {
       state.turn++;
-      settleTurnStart(state);
+      settleTurnStart(state, frames, data);
     }
+    pushFrame(frames, state, null);
     result.status = state.status;
     result.events = state.log.slice(logStart);
     return result;
@@ -385,7 +454,7 @@
         return game.state;
       },
       moveTo: function (x, y) {
-        return moveToImpl(game.state, x, y);
+        return moveToImpl(game.state, x, y, data);
       },
       legalMoves: function () {
         return legalMoves(game.state);
