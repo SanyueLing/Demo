@@ -86,9 +86,12 @@
         '<div class="treasure-hud">' +
           '<span class="treasure-turn">第 1 回合</span>' +
           '<div class="treasure-hearts" role="img" aria-label="生命 5 / 5"></div>' +
-          '<div class="treasure-wealth" aria-label="宝物价值 0">' +
+          '<div class="treasure-wealth" aria-label="宝物价值 0 / 1000，需超过 1000 才能离开">' +
             '<span class="treasure-gem" aria-hidden="true">' + ICON_GEM + '</span>' +
-            '<strong class="treasure-value">0</strong>' +
+            '<span class="treasure-wealth-text">' +
+              '<strong class="treasure-value">0/1000</strong>' +
+              '<span class="treasure-goal">需超过 1000</span>' +
+            '</span>' +
           '</div>' +
         '</div>' +
         '<div class="treasure-arena" data-status="playing">' +
@@ -237,8 +240,9 @@
       hpEl.innerHTML = hearts;
       hpEl.setAttribute('aria-label', '生命 ' + state.hp + ' / ' + state.maxHp);
 
-      valueEl.textContent = String(state.value);
-      valueWrapEl.setAttribute('aria-label', '宝物价值 ' + state.value);
+      var threshold = state.winThreshold != null ? state.winThreshold : 1000;
+      valueEl.textContent = state.value + '/' + threshold;
+      valueWrapEl.setAttribute('aria-label', '宝物价值 ' + state.value + ' / ' + threshold + '，需超过 ' + threshold + ' 才能离开');
       arena.dataset.status = state.status;
       renderCells(state);
     }

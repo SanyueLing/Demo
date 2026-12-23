@@ -5,6 +5,7 @@
  * 地图随机生成：1–2 金宝箱、2–5 银宝箱、2–5 铜宝箱、1 敌人（远离玩家）、4–7 陷阱、1 玩家、1 出口。
  * 玩家每回合 1 步；敌人每回合 2 个行动点（相邻优先攻击并结束该敌人回合，否则向玩家移动）；
  * 敌人攻击后原地停留 data.enemyAttackRestTurns 个回合，期间不移动也不攻击。
+ * 可选 data.enemyIdleChance：敌人可行动时按该概率本回合原地不动（默认 0）。
  * moveTo 的结果附带 frames 时间线，供界面按顺序播放玩家 / 敌人移动与攻击动画。
  */
 (function (global) {
@@ -255,7 +256,9 @@
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
   }
 
-  function resolveEnemyPhase(state, frames, data) {
+  function resolveEnemyPhase(state, frames, data, random) {
+    random = random || Math.random;
+    var idleChance = data && data.enemyIdleChance ? data.enemyIdleChance : 0;
     for (var i = 0; i < state.enemies.length; i++) {
       if (state.status !== 'playing') return;
       var e = state.enemies[i];
@@ -276,6 +279,11 @@
         );
         e.rest = restAfter;
         pushFrame(frames, state, { type: 'enemy-wait', enemyIndex: i, reason: 'rest' });
+        continue;
+      }
+      if (idleChance > 0 && random() < idleChance) {
+        addLog(state, '敌人原地不动，没有采取行动。', 'enemy-idle');
+        pushFrame(frames, state, { type: 'enemy-wait', enemyIndex: i, reason: 'idle' });
         continue;
       }
       for (var ap = 0; ap < 2; ap++) {
@@ -328,14 +336,14 @@
     }
   }
 
-  function settleTurnStart(state, frames, data) {
+  function settleTurnStart(state, frames, data, random) {
     var guard = 0;
     while (state.status === 'playing' && guard++ < 60) {
       if (state.player.skip > 0) {
         state.player.skip--;
         addLog(state, '你被陷阱困住，跳过第 ' + state.turn + ' 回合。', 'player-skip');
         pushFrame(frames, state, { type: 'turn-skip', actor: 'player', reason: 'trap' });
-        resolveEnemyPhase(state, frames, data);
+        resolveEnemyPhase(state, frames, data, random);
         if (state.status !== 'playing') return;
         state.turn++;
         continue;
@@ -343,7 +351,7 @@
       if (legalMoves(state).length === 0) {
         addLog(state, '四周被敌人堵住，第 ' + state.turn + ' 回合无法移动，自动跳过。', 'stuck');
         pushFrame(frames, state, { type: 'turn-skip', actor: 'player', reason: 'stuck' });
-        resolveEnemyPhase(state, frames, data);
+        resolveEnemyPhase(state, frames, data, random);
         if (state.status !== 'playing') return;
         state.turn++;
         continue;
@@ -352,7 +360,7 @@
     }
   }
 
-  function moveToImpl(state, x, y, data) {
+  function moveToImpl(state, x, y, data, random) {
     if (state.status !== 'playing') {
       return { ok: false, reason: 'ended', message: '本局已结束，请点击「新地图」再来一局。' };
     }
@@ -432,10 +440,10 @@
     }
 
     pushFrame(frames, state, playerMotion);
-    resolveEnemyPhase(state, frames, data);
+    resolveEnemyPhase(state, frames, data, random);
     if (state.status === 'playing') {
       state.turn++;
-      settleTurnStart(state, frames, data);
+      settleTurnStart(state, frames, data, random);
     }
     pushFrame(frames, state, null);
     result.status = state.status;
@@ -454,7 +462,7 @@
         return game.state;
       },
       moveTo: function (x, y) {
-        return moveToImpl(game.state, x, y, data);
+        return moveToImpl(game.state, x, y, data, random);
       },
       legalMoves: function () {
         return legalMoves(game.state);

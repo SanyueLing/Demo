@@ -152,6 +152,7 @@
   if (window.TREASURE_DATA) {
     var treasureCopy = JSON.parse(JSON.stringify(window.TREASURE_DATA));
     treasureCopy.playerHp = window.TEMPLE_DATA.treasureHp;
+    treasureCopy.enemyIdleChance = 0.5;
     window.TEMPLE_TREASURE_DATA = treasureCopy;
   }
 })();

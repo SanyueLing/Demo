@@ -18,7 +18,9 @@
     var offsets = [];
     var charWidths = [];
     var drag = null;
+    var carEl = null;
     var fillTimer = null;
+    var carTimer = null;
     var nextTimer = null;
 
     root.innerHTML =
@@ -306,6 +308,11 @@
         board.appendChild(renderSlideLine(line, i));
       });
 
+      carEl = cellEl('div', 'words-car');
+      carEl.setAttribute('aria-hidden', 'true');
+      carEl.innerHTML = '<span class="words-car-window"></span>';
+      board.appendChild(carEl);
+
       board.querySelectorAll('.lyric-line').forEach(function (lineEl, i) {
         lineEl.classList.add('is-entering');
         lineEl.style.setProperty('--enter-delay', (i * 0.045) + 's');
@@ -401,12 +408,44 @@
       checkSolved();
     }
 
+    function lockLines() {
+      lineEls.forEach(function (lineEl) {
+        lineEl.classList.remove('is-dragging');
+        lineEl.classList.add('is-locked');
+        lineEl.tabIndex = -1;
+        if (document.activeElement === lineEl) lineEl.blur();
+      });
+    }
+
     function checkSolved() {
       if (solved || phase !== 'slide') return;
       for (var i = 0; i < lines.length; i++) {
         if (offsets[i] !== lines[i].slideMax) return;
       }
-      finishAcrostic();
+      startCarExit();
+    }
+
+    function startCarExit() {
+      if (solved || phase !== 'slide') return;
+      phase = 'car';
+      wrap.dataset.phase = 'car';
+      board.classList.add('is-car-exit');
+      lockLines();
+      if (!carEl) {
+        finishAcrostic();
+        return;
+      }
+      var distance = board.clientHeight + (carEl.offsetHeight || 40) + 12;
+      carEl.style.setProperty('--drive-y', distance + 'px');
+      carEl.classList.add('is-driving');
+      var delay = prefersReducedMotion() ? 130 : 900;
+      carTimer = setTimeout(function () {
+        carTimer = null;
+        if (!alive) return;
+        if (carEl && carEl.parentNode) carEl.parentNode.removeChild(carEl);
+        carEl = null;
+        finishAcrostic();
+      }, delay);
     }
 
     function finishAcrostic() {
@@ -416,12 +455,9 @@
       wrap.dataset.phase = 'done';
       board.classList.add('is-acrostic');
       wrap.classList.add('is-acrostic');
+      lockLines();
 
       lineEls.forEach(function (lineEl, i) {
-        lineEl.classList.remove('is-dragging');
-        lineEl.classList.add('is-locked');
-        lineEl.tabIndex = -1;
-        if (document.activeElement === lineEl) lineEl.blur();
         var glyphs = lineEl.querySelectorAll('.glyph');
         var first = glyphs[offsets[i]] || glyphs[0];
         if (first) {
@@ -451,6 +487,7 @@
       destroy: function () {
         alive = false;
         if (fillTimer) clearTimeout(fillTimer);
+        if (carTimer) clearTimeout(carTimer);
         if (nextTimer) clearTimeout(nextTimer);
         document.removeEventListener('pointermove', onDocPointerMove);
         document.removeEventListener('pointerup', onDocPointerUp);
