@@ -249,18 +249,6 @@ h1 {
   box-shadow: 0 26px 44px -30px rgba(66, 48, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-.arena.is-shake {
-  animation: arenaShake 0.42s ease;
-}
-
-@keyframes arenaShake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-5px); }
-  40% { transform: translateX(5px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(3px); }
-}
-
 .board {
   position: relative;
   width: 100%;
@@ -314,7 +302,7 @@ h1 {
 }
 
 @media (hover: hover) {
-  .cell:not(.is-checkpoint):hover .cell-face {
+  .cell:not(.is-checkpoint):not(.is-obstacle):hover .cell-face {
     background: rgba(255, 211, 146, 0.1);
     border-color: rgba(255, 211, 146, 0.26);
   }
@@ -323,9 +311,14 @@ h1 {
     background: rgba(120, 214, 204, 0.07);
     border-color: rgba(120, 214, 204, 0.2);
   }
+
+  .cell.is-obstacle:hover .cell-face {
+    background: rgba(111, 124, 142, 0.12);
+    border-color: rgba(111, 124, 142, 0.3);
+  }
 }
 
-.cell:not(.is-checkpoint):active .cell-face {
+.cell:not(.is-checkpoint):not(.is-obstacle):active .cell-face {
   transform: scale(0.97);
 }
 
@@ -336,6 +329,10 @@ h1 {
 
 .cell.is-checkpoint {
   cursor: default;
+}
+
+.cell.is-obstacle {
+  cursor: not-allowed;
 }
 
 .cell.is-nudge .cell-face {
@@ -431,6 +428,43 @@ h1 {
   50% { box-shadow: 0 0 0 4px rgba(95, 227, 192, 0.16), 0 0 26px rgba(95, 227, 192, 0.68); }
 }
 
+/* ---------- Obstacles ---------- */
+
+.cell.is-obstacle .cell-face {
+  background: rgba(111, 124, 142, 0.09);
+  border-color: rgba(111, 124, 142, 0.18);
+}
+
+.obstacle {
+  position: relative;
+  width: 52%;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #3d4b5e 0%, #253140 55%, #1a2431 100%);
+  border: 1px solid rgba(160, 180, 205, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.obstacle::before,
+.obstacle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(190, 205, 225, 0.72);
+}
+
+.obstacle::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.obstacle::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
 /* ---------- Beam ---------- */
 
 .beam-svg {
@@ -524,6 +558,11 @@ h1 {
 .arena[data-status="notAll"] {
   --beam: #ffbe55;
   --beam-core: #ffd487;
+}
+
+.arena[data-status="blocked"] {
+  --beam: #ff9066;
+  --beam-core: #ffc9ad;
 }
 
 /* ---------- Ports (source / exit) ---------- */
@@ -918,6 +957,13 @@ h1 {
 .dot-exit {
   background: var(--teal);
   box-shadow: 0 0 0 3px rgba(28, 141, 134, 0.15);
+}
+
+.dot-obstacle {
+  border-radius: 1px;
+  background: #6f7c8e;
+  box-shadow: 0 0 0 3px rgba(111, 124, 142, 0.2);
+  transform: translateY(-1px) rotate(45deg);
 }
 
 .coord-note {
@@ -1540,7 +1586,6 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 
-  .arena.is-shake,
   .cell.is-nudge .cell-face {
     animation: none !important;
   }

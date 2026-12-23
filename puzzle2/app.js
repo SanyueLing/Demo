@@ -53,6 +53,7 @@
   var bestFactEl = document.getElementById('bestFact');
   var sourceFactEl = document.getElementById('sourceFact');
   var exitFactEl = document.getElementById('exitFact');
+  var obstacleFactEl = document.getElementById('obstacleFact');
   var progressTextEl = document.getElementById('progressText');
   var progressBarEl = document.getElementById('progressBar');
   var progressFillEl = document.getElementById('progressFill');
@@ -73,12 +74,12 @@
   var placements = new Map();   // "x,y" -> '\' | '/'
   var gridCells = new Map();    // "x,y" -> cell button
   var checkpointKeys = new Set();
-  var notice = null;            // { text } 临时提示（检查点 / 超上限）
+  var obstacleKeys = new Set();
+  var notice = null;            // { text } 临时提示（检查点 / 障碍物 / 达上限）
   var lastResult = null;
   var won = false;
   var pendingWin = false;
   var winTimer = 0;
-  var shakeTimer = 0;
 
   /* ---------- 偏好 ---------- */
 
@@ -212,6 +213,9 @@
         if (hit.size !== checkpointKeys.size) return { status: 'notAll', cells: cells, hit: hit, exit: exit };
         return { status: 'win', cells: cells, hit: hit, exit: exit };
       }
+      if (obstacleKeys.has(cellKey(nx, ny))) {
+        return { status: 'blocked', cells: cells, hit: hit, exit: null, blocked: { x: x, y: y, dir: dir, cellX: nx, cellY: ny } };
+      }
       x = nx;
       y = ny;
     }
@@ -232,6 +236,10 @@
       var ev = SVG_VEC[res.exit.dir];
       var last = pts[pts.length - 1];
       pts.push([last[0] + ev[0] * 0.5, last[1] + ev[1] * 0.5]);
+    } else if (res.blocked) {
+      var bv = SVG_VEC[res.blocked.dir];
+      var bLast = pts[pts.length - 1];
+      pts.push([bLast[0] + bv[0] * 0.5, bLast[1] + bv[1] * 0.5]);
     }
     return pts;
   }
@@ -248,6 +256,10 @@
     return '检查点 (' + x + ', ' + y + ')，' + (lit ? '已点亮' : '未点亮');
   }
 
+  function obstacleAria(x, y) {
+    return '障碍物 (' + x + ', ' + y + ')，光线无法通过，不能放置镜子';
+  }
+
   function buildGrid() {
     var W = level.width;
     var H = level.height;
@@ -261,18 +273,23 @@
 
     gridCells = new Map();
     checkpointKeys = new Set();
+    obstacleKeys = new Set();
     level.checkpoints.forEach(function (p) {
       checkpointKeys.add(cellKey(p[0], p[1]));
+    });
+    (level.obstacles || []).forEach(function (p) {
+      obstacleKeys.add(cellKey(p[0], p[1]));
     });
 
     // 视觉上从上往下排列（数据坐标 y 向上，(0,0) 在左下角）
     for (var y = H - 1; y >= 0; y--) {
       for (var x = 0; x < W; x++) {
         var key = cellKey(x, y);
-        var isCp = checkpointKeys.has(key);
+        var isObs = obstacleKeys.has(key);
+        var isCp = !isObs && checkpointKeys.has(key);
         var cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'cell' + (isCp ? ' is-checkpoint' : '');
+        cell.className = 'cell' + (isObs ? ' is-obstacle' : isCp ? ' is-checkpoint' : '');
         cell.dataset.x = String(x);
         cell.dataset.y = String(y);
 
@@ -280,7 +297,11 @@
         face.className = 'cell-face';
         face.setAttribute('aria-hidden', 'true');
 
-        if (isCp) {
+        if (isObs) {
+          cell.setAttribute('aria-disabled', 'true');
+          face.innerHTML = '<span class="obstacle"></span>';
+          cell.setAttribute('aria-label', obstacleAria(x, y));
+        } else if (isCp) {
           cell.setAttribute('aria-disabled', 'true');
           cell.dataset.lit = '0';
           face.innerHTML = '<span class="checkpoint"><i class="checkpoint-core"></i></span>';
@@ -405,6 +426,7 @@
       SIDE_LABEL[SOURCE_SIDE[level.source.dir]] + ' · ' + DIR_LABEL[level.source.dir];
     exitFactEl.textContent = '(' + level.exit.x + ', ' + level.exit.y + ') ' +
       SIDE_LABEL[EXIT_SIDE[level.exit.dir]] + ' · ' + DIR_LABEL[level.exit.dir];
+    obstacleFactEl.textContent = ((level.obstacles && level.obstacles.length) || 0) + ' 格';
 
     var solved = solvedCount();
     progressTextEl.textContent = solved + ' / ' + levels.length;
@@ -432,6 +454,9 @@
     if (res.status === 'notAll') {
       return { text: '光束已从出口射出，但还有 ' + (level.checkpoints.length - res.hit.size) + ' 个检查点未点亮。', tone: 'warn' };
     }
+    if (res.status === 'blocked') {
+      return { text: '光线撞上了障碍物，无法通过。', tone: 'warn' };
+    }
     if (res.status === 'wrongExit') {
       if (res.exit.x === level.exit.x && res.exit.y === level.exit.y) {
         return { text: '光束经过了出口格，但应从「' + DIR_LABEL[level.exit.dir] + '」射出。', tone: 'warn' };
@@ -455,6 +480,9 @@
     gridCells.forEach(function (cell, key) {
       var x = Number(cell.dataset.x);
       var y = Number(cell.dataset.y);
+      if (cell.classList.contains('is-obstacle')) {
+        return;
+      }
       if (cell.classList.contains('is-checkpoint')) {
         var lit = res.hit.has(key);
         cell.classList.toggle('is-lit', lit);
@@ -562,19 +590,17 @@
 
   /* ---------- 交互 ---------- */
 
-  function shakeArena() {
-    if (prefersReducedMotion()) return;
-    arena.classList.remove('is-shake');
-    void arena.offsetWidth;
-    arena.classList.add('is-shake');
-    clearTimeout(shakeTimer);
-    shakeTimer = setTimeout(function () {
-      arena.classList.remove('is-shake');
-    }, 460);
-  }
-
   function handleCell(cell) {
     if (won || pendingWin) return;
+
+    if (cell.classList.contains('is-obstacle')) {
+      notice = { text: '障碍物挡住了去路，不能放置镜子。' };
+      cell.classList.remove('is-nudge');
+      void cell.offsetWidth;
+      cell.classList.add('is-nudge');
+      if (lastResult) updateHint(lastResult);
+      return;
+    }
 
     if (cell.classList.contains('is-checkpoint')) {
       notice = { text: '检查点是固定点位，不能放置镜子。' };
@@ -591,10 +617,8 @@
 
     if (state === '') {
       if (placements.size >= level.limit) {
-        placements.clear();
-        notice = { text: '已放满 ' + level.limit + ' 面镜子，再放就会超过上限，所有镜子已清空。' };
-        shakeArena();
-        refresh();
+        notice = { text: '已到上限，最多放置 ' + level.limit + ' 面镜子。' };
+        if (lastResult) updateHint(lastResult);
         return;
       }
       placements.set(key, '\\');
@@ -607,20 +631,18 @@
   }
 
   function focusBoard() {
-    var first = grid.querySelector('.cell:not(.is-checkpoint)');
+    var first = grid.querySelector('.cell:not(.is-checkpoint):not(.is-obstacle)');
     if (first) first.focus({ preventScroll: true });
   }
 
   function clearWinState() {
     clearTimeout(winTimer);
-    clearTimeout(shakeTimer);
     pendingWin = false;
     won = false;
     notice = null;
     winLayer.hidden = true;
     sparksEl.textContent = '';
     pageEl.inert = false;
-    arena.classList.remove('is-shake');
   }
 
   function resetBoard(shouldFocus) {

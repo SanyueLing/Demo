@@ -11,3 +11,4 @@
 | 005 | Rush Hour 滑块解谜小游戏 | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容 | [005-rush-hour-puzzle](005-rush-hour-puzzle/README.md) |
 | 006 | Rush Hour 题库扩充与选关模块 | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容 | [006-rush-hour-level-bank](006-rush-hour-level-bank/README.md) |
 | 007 | 镜面光路（puzzle2 光线反射解谜） | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容、提示引导 | [007-puzzle2-light-path](007-puzzle2-light-path/README.md) |
+| 008 | 镜面光路规则变更（障碍物 / 最少镜数 / 镜子复用 / 超限提示） | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容、提示引导 | [008-puzzle2-obstacles-mirror-reuse](008-puzzle2-obstacles-mirror-reuse/README.md) |
