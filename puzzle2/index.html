@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4eee2">
+<title>镜面光路 · Mirror Path</title>
+<meta name="description" content="光线反射路径解谜小游戏：在网格里放置并旋转反光镜，让光束依次穿过所有检查点并从指定出口射出。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316202e'/%3E%3Cpath d='M8 44h20V22' fill='none' stroke='%23ffbe55' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 52 42 34' fill='none' stroke='%23d9e6f2' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='44' r='5' fill='%235fe3c0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page" id="page">
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <rect width="48" height="48" rx="15" fill="#16202e"/>
+          <g stroke="rgba(255,255,255,.09)" stroke-width="1">
+            <path d="M12 12h24M12 24h24M12 36h24M12 12v24M24 12v24M36 12v24"/>
+          </g>
+          <path d="M7 29h21V9" fill="none" stroke="rgba(255,190,85,.35)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 29h21V9" fill="none" stroke="#ffbe55" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24.6 13.2 28 9l3.4 4.2" fill="none" stroke="#ffbe55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 37 35 22" fill="none" stroke="#dbe7f2" stroke-width="3.8" stroke-linecap="round"/>
+          <circle cx="28" cy="29" r="3" fill="#5fe3c0" stroke="#16202e" stroke-width="1.6"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="eyebrow">WIG 小游戏 · 光线解谜</p>
+        <h1>镜面光路<span class="title-en">Mirror Path</span></h1>
+      </div>
+    </div>
+    <p class="tagline">点亮全部检查点，让光束从指定出口射出。</p>
+  </header>
+
+  <div class="game">
+    <section class="play" aria-label="游戏区">
+      <div class="hud">
+        <div class="level-chip">
+          <span class="level-dot" aria-hidden="true"></span>
+          <span id="levelLabel">第 1 关 · 初光</span>
+        </div>
+        <dl class="stats">
+          <div class="stat"><dt>检查点</dt><dd id="checkVal">0 / 3</dd></div>
+          <div class="stat"><dt>镜子</dt><dd id="mirrorVal">0 / 3</dd></div>
+          <div class="stat"><dt>最佳</dt><dd id="bestVal">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <div class="arena" id="arena" data-status="idle">
+          <div class="board" id="board">
+            <div class="grid" id="grid" role="group" aria-label="6 × 9 光路网格"></div>
+            <svg class="beam-svg" id="beamSvg" viewBox="0 0 6 9" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <g id="beamGroup"></g>
+            </svg>
+            <div class="port port-source" id="sourcePort" role="img" aria-label="光源"></div>
+            <div class="port port-exit" id="exitPort" role="img" aria-label="出口"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-ghost" id="prevBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+          <span>上一关</span>
+        </button>
+        <button class="btn btn-dark" id="resetBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+          <span>清空镜子</span>
+          <kbd>R</kbd>
+        </button>
+        <button class="btn btn-ghost" id="nextBtn" type="button">
+          <span>下一关</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <p class="hint-line" id="hintLine" aria-live="polite">点击空格放置反光镜，把光束引向检查点。</p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>怎么玩</h2>
+        <ol class="how">
+          <li>
+            <span class="how-no">01</span>
+            <div>
+              <strong>点击放置反光镜</strong>
+              <p>点击空格放下「<code class="mg">\</code>」镜（左上到右下），再点一下旋转为「<code class="mg">/</code>」镜（左下到右上），第三下恢复为空；检查点固定，不能放置。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">02</span>
+            <div>
+              <strong>用镜面折转光束</strong>
+              <p>光线遇到镜子会折转 90°；穿过空格或检查点时方向不变。检查点被光束穿过就会点亮。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">03</span>
+            <div>
+              <strong>点亮全部并从出口射出</strong>
+              <p>光束依次穿过全部检查点，并从指定出口沿指定方向射出即过关。同时放置的镜子超过本关上限时，所有镜子都会清空。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card card-level">
+        <h2>本关</h2>
+        <p class="level-name" id="levelName">初光</p>
+        <p class="level-note" id="levelNote"></p>
+        <dl class="level-facts">
+          <div><dt>网格</dt><dd id="sizeFact">6 × 9</dd></div>
+          <div><dt>检查点</dt><dd id="cpFact">3 个</dd></div>
+          <div><dt>镜子上限</dt><dd id="limitFact">3 面</dd></div>
+          <div><dt>最佳</dt><dd id="bestFact">—</dd></div>
+        </dl>
+        <div class="dir-facts">
+          <p class="dir-fact"><i class="dot dot-source" aria-hidden="true"></i><strong>光源</strong><span id="sourceFact"></span></p>
+          <p class="dir-fact"><i class="dot dot-exit" aria-hidden="true"></i><strong>出口</strong><span id="exitFact"></span></p>
+        </div>
+        <p class="coord-note">坐标以左下角为 (0,0)，x 向右、y 向上。</p>
+        <div class="level-progress">
+          <div class="progress-row">
+            <span>通关进度</span>
+            <strong id="progressText">0 / 3</strong>
+          </div>
+          <div class="progress-track" id="progressBar" role="progressbar" aria-label="通关进度" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+            <i id="progressFill"></i>
+          </div>
+        </div>
+        <h3 class="level-list-title">关卡</h3>
+        <div class="level-list" id="levelList"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div class="win-layer" id="winLayer" hidden>
+  <div class="sparks" id="sparks" aria-hidden="true"></div>
+  <div class="win-card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-badge" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 21h10l7-7h5"/>
+        <path d="M22 10.5 26 14l-4 3.5"/>
+        <circle cx="15" cy="21" r="2.6" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <p class="eyebrow">光路贯通</p>
+    <h2 id="winTitle">光束抵达出口！</h2>
+    <p class="win-desc" id="winDesc"></p>
+    <dl class="win-stats">
+      <div><dt>使用镜子</dt><dd id="winUsed">3 面</dd></div>
+      <div><dt>镜子上限</dt><dd id="winLimit">3 面</dd></div>
+      <div><dt>检查点</dt><dd id="winChecks">3 / 3</dd></div>
+      <div><dt>历史最佳</dt><dd id="winBest">3 面</dd></div>
+    </dl>
+    <div class="win-actions">
+      <button class="btn btn-dark btn-wide" id="winPrimaryBtn" type="button">下一关</button>
+      <div class="win-sub">
+        <button class="btn btn-ghost" id="playAgainBtn" type="button">重玩本关</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<noscript><p class="noscript">需要启用 JavaScript 才能游玩本页游戏。</p></noscript>
+<script src="levels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

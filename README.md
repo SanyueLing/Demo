@@ -6,6 +6,7 @@
 - **秦山小说网**（`/qinshui/`）—— 故事中出现的传统中文小说网站，含小说阅读、论坛与前端模拟登录。
 - **河东传媒大学官网**（`/hedong/`）—— 故事中出现的虚构高校官网，含新闻、通知公告、学校概况与院系设置。
 - **Rush Hour 小游戏**（`/puzzle/`）—— 独立的滑块解谜页面，31 关分 3 个题库（入门 / 进阶 / 挑战），含选关弹层与已通关标记，最少 8–30 步。
+- **镜面光路 · Mirror Path**（`/puzzle2/`）—— 独立的光线反射路径解谜页面：在 6 × 9 网格中点击放置 / 旋转反光镜，在镜子上限内让光束穿过全部检查点并从指定出口射出；3 个关卡、实时提示、进度与最佳存档。
 
 ## 技术方案（基于 GitHub 能力）
 
@@ -39,6 +40,11 @@
 │   ├── levels.js                  # 关卡数据（3 个题库 / 31 关棋盘布局与最少步数）
 │   ├── app.js                     # 规则、拖动 / 键盘交互、选关、进度与最佳成绩存档
 │   └── style.css
+├── puzzle2/                       # 镜面光路 · 光线反射路径解谜（独立页面）
+│   ├── index.html
+│   ├── levels.js                  # 关卡数据（3 关 6×9 网格、光源 / 出口 / 检查点 / 镜子上限）
+│   ├── app.js                     # 光路模拟、镜子点击循环、提示、进度与最佳存档
+│   └── style.css
 ├── requirements/                  # 需求档案（每个需求一个子目录）
 │   ├── README.md                  # 需求索引
 │   ├── 001-tiexin-homepage/
@@ -46,7 +52,8 @@
 │   ├── 003-tiexin-login/
 │   ├── 004-hedong-media-university/
 │   ├── 005-rush-hour-puzzle/
-│   └── 006-rush-hour-level-bank/
+│   ├── 006-rush-hour-level-bank/
+│   └── 007-puzzle2-light-path/
 ├── .nojekyll                      # 关闭 Jekyll，确保静态资源原样发布
 └── README.md
 ```
@@ -60,6 +67,7 @@ python3 -m http.server 8000
 # 秦山小说网：http://localhost:8000/qinshui/
 # 河东传媒大学：http://localhost:8000/hedong/
 # Rush Hour 小游戏：http://localhost:8000/puzzle/
+# 镜面光路：http://localhost:8000/puzzle2/
 ```
 
 ## 工程约定

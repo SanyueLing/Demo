@@ -10,3 +10,4 @@
 | 004 | 河东传媒大学官网 | 已完成 | 展示（主）、互动、导航、叙事内容 | [004-hedong-media-university](004-hedong-media-university/README.md) |
 | 005 | Rush Hour 滑块解谜小游戏 | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容 | [005-rush-hour-puzzle](005-rush-hour-puzzle/README.md) |
 | 006 | Rush Hour 题库扩充与选关模块 | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容 | [006-rush-hour-level-bank](006-rush-hour-level-bank/README.md) |
+| 007 | 镜面光路（puzzle2 光线反射解谜） | 已完成 | 展示（主）、互动（主）、谜题（主）、状态存档、导航、叙事内容、提示引导 | [007-puzzle2-light-path](007-puzzle2-light-path/README.md) |
