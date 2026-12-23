@@ -7,6 +7,7 @@
 - **河东传媒大学官网**（`/hedong/`）—— 故事中出现的虚构高校官网，含新闻、通知公告、学校概况与院系设置。
 - **Rush Hour 小游戏**（`/puzzle/`）—— 独立的滑块解谜页面，31 关分 3 个题库（入门 / 进阶 / 挑战），含选关弹层与已通关标记，最少 8–30 步。
 - **镜面光路 · Mirror Path**（`/puzzle2/`）—— 独立的光线反射路径解谜页面：在 6 × 9 网格中点击放置 / 旋转反光镜，避开障碍物，让光束穿过全部检查点并从指定出口射出；4 个关卡（镜子上限即最少通关数量，第 4 关需同一面镜子被光束经过两次）、实时提示、进度与最佳存档。
+- **寻宝小径 · Treasure Run**（`/puzzle3/`）—— 回合制寻宝交互小游戏：随机生成 10 × 10 地图，玩家 3 点生命、每回合移动一格，开启铜 / 银 / 金宝箱累积宝物价值，躲避每回合 2 个行动点的敌人与陷阱，带着超过 1000 价值的宝物抵达出口过关；含开箱提示、战利品与事件记录、财富进度条、新地图与结算弹层。
 
 ## 技术方案（基于 GitHub 能力）
 
@@ -45,6 +46,12 @@
 │   ├── levels.js                  # 关卡数据（4 关 6×9 网格、光源 / 出口 / 检查点 / 障碍物 / 镜子上限）
 │   ├── app.js                     # 光路模拟、镜子点击循环、障碍阻挡、提示、进度与最佳存档
 │   └── style.css
+├── puzzle3/                       # 寻宝小径 · 回合制寻宝交互小游戏（独立页面）
+│   ├── index.html
+│   ├── data.js                    # 数据配置（网格 / 生命 / 阈值 / 数量区间 / 宝箱价值与候选文本）
+│   ├── engine.js                  # 纯逻辑引擎（随机地图、开箱、陷阱、敌人寻路与回合推进）
+│   ├── app.js                     # 渲染、点击交互、提示 / Toast / 结算弹层与焦点管理
+│   └── style.css
 ├── requirements/                  # 需求档案（每个需求一个子目录）
 │   ├── README.md                  # 需求索引
 │   ├── 001-tiexin-homepage/
@@ -54,7 +61,8 @@
 │   ├── 005-rush-hour-puzzle/
 │   ├── 006-rush-hour-level-bank/
 │   ├── 007-puzzle2-light-path/
-│   └── 008-puzzle2-obstacles-mirror-reuse/
+│   ├── 008-puzzle2-obstacles-mirror-reuse/
+│   └── 009-treasure-run-game/
 ├── .nojekyll                      # 关闭 Jekyll，确保静态资源原样发布
 └── README.md
 ```
@@ -69,6 +77,7 @@ python3 -m http.server 8000
 # 河东传媒大学：http://localhost:8000/hedong/
 # Rush Hour 小游戏：http://localhost:8000/puzzle/
 # 镜面光路：http://localhost:8000/puzzle2/
+# 寻宝小径：http://localhost:8000/puzzle3/
 ```
 
 ## 工程约定

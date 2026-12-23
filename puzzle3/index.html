@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4eee2">
+<title>寻宝小径 · Treasure Run</title>
+<meta name="description" content="回合制寻宝小游戏：在随机生成的 10 × 10 网格中移动，开启铜、银、金宝箱，躲开敌人与陷阱，带着超过 1000 价值的宝物抵达出口。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316202e'/%3E%3Crect x='14' y='28' width='36' height='22' rx='5' fill='%23d99a2b'/%3E%3Cpath d='M14 32c0-8 6-13 18-13s18 5 18 13v4H14z' fill='%23ffd36b'/%3E%3Crect x='28' y='34' width='8' height='10' rx='2' fill='%232a2118'/%3E%3Ccircle cx='32' cy='38' r='2' fill='%23ffd36b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page" id="page">
+  <header class="masthead">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <rect width="48" height="48" rx="15" fill="#16202e"/>
+          <g stroke="rgba(255,255,255,.08)" stroke-width="1">
+            <path d="M12 12h24M12 24h24M12 36h24M12 12v24M24 12v24M36 12v24"/>
+          </g>
+          <rect x="10" y="23" width="28" height="17" rx="4" fill="#d99a2b"/>
+          <path d="M10 26c0-6 5-10 14-10s14 4 14 10v3H10z" fill="#ffd36b"/>
+          <rect x="21" y="28" width="6" height="8" rx="1.6" fill="#2a2118"/>
+          <circle cx="24" cy="31" r="1.5" fill="#ffd36b"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="eyebrow">WIG 小游戏 · 回合冒险</p>
+        <h1>寻宝小径<span class="title-en">Treasure Run</span></h1>
+      </div>
+    </div>
+    <p class="tagline">避开敌人与陷阱，带着超过 1000 价值的宝物走到出口。</p>
+  </header>
+
+  <div class="game">
+    <section class="play" aria-label="游戏区">
+      <div class="hud">
+        <div class="turn-chip">
+          <span class="turn-dot" aria-hidden="true"></span>
+          <span id="turnVal">第 1 回合</span>
+        </div>
+        <dl class="stats">
+          <div class="stat">
+            <dt>生命</dt>
+            <dd id="hpVal" class="hearts" aria-label="生命 3 / 3"></dd>
+          </div>
+          <div class="stat">
+            <dt>宝物价值</dt>
+            <dd id="valueVal">0</dd>
+          </div>
+          <div class="stat">
+            <dt>目标</dt>
+            <dd class="goal-val">&gt; 1000</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="stage">
+        <div class="arena" id="arena" data-status="playing">
+          <div class="board">
+            <div class="grid" id="grid" role="group" aria-label="10 × 10 寻宝网格"></div>
+          </div>
+          <div class="chest-toast" id="chestToast" role="status" aria-live="assertive" hidden>
+            <span class="chest-toast-title" id="chestToastTitle"></span>
+            <span class="chest-toast-sub" id="chestToastSub"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-dark" id="newMapBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2"/><path d="M21 4v6h-6"/><path d="M21 12a9 9 0 0 1-15.5 6.2"/><path d="M3 20v-6h6"/></svg>
+          <span>新地图</span>
+        </button>
+      </div>
+      <p class="hint-line" id="hintLine" aria-live="polite">点击自己上下左右相邻的格子移动（每回合 1 步）。</p>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>怎么玩</h2>
+        <ol class="how">
+          <li>
+            <span class="how-no">01</span>
+            <div>
+              <strong>每回合移动一格</strong>
+              <p>点击自己角色上下左右相邻的一格移动；有敌人的格子不能走。你先行动，之后才轮到敌人。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">02</span>
+            <div>
+              <strong>开启宝箱</strong>
+              <p>走到宝箱格会自动开启，随机获得一件宝物与价值：铜宝箱 10–100、银宝箱 20–200、金宝箱 20–1000。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">03</span>
+            <div>
+              <strong>躲开敌人与陷阱</strong>
+              <p>敌人每回合有 2 个行动点：与你相邻时优先攻击（生命 −1）并结束它本回合的行动，否则朝你移动，且不会走进宝箱格。踩中陷阱会跳过下个回合，陷阱随之消失；敌人踩中陷阱也会损失剩余行动并跳过下个回合。</p>
+            </div>
+          </li>
+          <li>
+            <span class="how-no">04</span>
+            <div>
+              <strong>带着宝物离开</strong>
+              <p>你有 3 点生命。生命归零前走到出口，并且身上宝物总价值必须<strong>超过 1000</strong>（至少 1001）才算过关。</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card card-run">
+        <h2>本局</h2>
+        <dl class="facts">
+          <div class="fact"><dt>网格</dt><dd>10 × 10</dd></div>
+          <div class="fact"><dt>敌人</dt><dd id="enemyFact">0</dd></div>
+          <div class="fact"><dt>陷阱</dt><dd id="trapFact">0</dd></div>
+          <div class="fact"><dt>宝箱</dt><dd id="chestFact">0 / 0</dd></div>
+        </dl>
+        <div class="wealth">
+          <div class="wealth-head">
+            <span>财富进度</span>
+            <strong id="wealthValue">0 / 1001</strong>
+          </div>
+          <div class="meter" id="wealthMeter" role="progressbar" aria-label="宝物价值进度（需超过 1000）" aria-valuemin="0" aria-valuemax="1001" aria-valuenow="0">
+            <i id="wealthBar"></i>
+          </div>
+          <p class="wealth-note" id="wealthNote">还差 1001 达到 1001（需超过 1000）</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>战利品</h2>
+        <ul class="loot-list" id="lootList"></ul>
+        <p class="empty-note" id="lootEmpty">尚未开启宝箱</p>
+      </section>
+
+      <section class="card">
+        <h2>事件记录</h2>
+        <ol class="log-list" id="logList"></ol>
+        <p class="empty-note" id="logEmpty">还没有事件发生。</p>
+      </section>
+    </aside>
+  </div>
+
+  <noscript><p class="noscript">需要启用 JavaScript 才能游玩「寻宝小径」。</p></noscript>
+</main>
+
+<div class="result-layer" id="resultLayer" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultDesc" hidden>
+  <div class="result-card">
+    <div class="result-badge" id="resultBadge" aria-hidden="true"></div>
+    <p class="eyebrow" id="resultEyebrow">寻宝结果</p>
+    <h2 id="resultTitle">带着宝物成功脱出！</h2>
+    <p class="result-desc" id="resultDesc"></p>
+    <dl class="result-stats">
+      <div><dt>宝物价值</dt><dd id="resValue">0</dd></div>
+      <div><dt>回合</dt><dd id="resTurn">0</dd></div>
+      <div><dt>开启宝箱</dt><dd id="resChests">0 / 0</dd></div>
+      <div><dt>剩余生命</dt><dd id="resHp">0 / 3</dd></div>
+    </dl>
+    <div class="result-actions">
+      <button class="btn btn-dark btn-wide" id="playAgainBtn" type="button">再来一局</button>
+      <button class="btn btn-ghost btn-wide" id="dismissBtn" type="button">查看棋盘</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
