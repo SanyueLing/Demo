@@ -45,7 +45,7 @@
 
   function renderBlessing(animate) {
     blessingVal.textContent = blessing + '/' + STAGES.length;
-    blessingEl.setAttribute('aria-label', '祝福点数 ' + blessing + ' / ' + STAGES.length);
+    blessingEl.setAttribute('aria-label', '祝福之光 ' + blessing + ' / ' + STAGES.length);
     var pips = blessingEl.querySelectorAll('.blessing-pips i');
     for (var i = 0; i < pips.length; i++) {
       pips[i].classList.toggle('is-on', i < blessing);
