@@ -35,17 +35,29 @@
   var stageBody = document.getElementById('stageBody');
   var blessingEl = document.getElementById('blessing');
   var blessingVal = document.getElementById('blessingVal');
+  var blessingGainEl = document.getElementById('blessingGain');
 
   var current = 0;
   var completed = STAGES.map(function () { return false; });
   var blessing = 0;
   var controller = null;
   var bumpTimer = null;
+  var gainTimer = null;
   var finalActive = false;
+  var interludeActive = false;
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function syncBlessingAria() {
+    blessingEl.setAttribute('aria-label',
+      '祝福之光 ' + blessing + ' / ' + STAGES.length + (interludeActive ? '，祝福之光加了一' : ''));
+  }
 
   function renderBlessing(animate) {
     blessingVal.textContent = blessing + '/' + STAGES.length;
-    blessingEl.setAttribute('aria-label', '祝福之光 ' + blessing + ' / ' + STAGES.length);
+    syncBlessingAria();
     var pips = blessingEl.querySelectorAll('.blessing-pips i');
     for (var i = 0; i < pips.length; i++) {
       pips[i].classList.toggle('is-on', i < blessing);
@@ -60,6 +72,34 @@
         bumpTimer = null;
       }, 720);
     }
+  }
+
+  function clearGainEmphasis() {
+    if (gainTimer) {
+      clearTimeout(gainTimer);
+      gainTimer = null;
+    }
+    blessingEl.classList.remove('is-gain');
+    if (blessingGainEl) blessingGainEl.hidden = true;
+  }
+
+  function emphasizeGain() {
+    clearGainEmphasis();
+    var delay = prefersReducedMotion() ? 0 : 220;
+    gainTimer = setTimeout(function () {
+      gainTimer = null;
+      if (!interludeActive) return;
+      blessingEl.classList.remove('is-bump');
+      void blessingEl.offsetWidth;
+      blessingEl.classList.add('is-gain', 'is-bump');
+      if (blessingGainEl) blessingGainEl.hidden = false;
+      syncBlessingAria();
+      if (bumpTimer) clearTimeout(bumpTimer);
+      bumpTimer = setTimeout(function () {
+        blessingEl.classList.remove('is-bump');
+        bumpTimer = null;
+      }, 760);
+    }, delay);
   }
 
   function complete() {
@@ -85,12 +125,15 @@
   function go(index) {
     if (!Number.isInteger(index) || index < 0 || index >= STAGES.length) return;
     destroyController();
+    clearGainEmphasis();
     current = index;
     finalActive = false;
+    interludeActive = false;
+    syncBlessingAria();
     var meta = STAGES[index];
     stageCard.dataset.stage = meta.key;
-    stageCard.classList.remove('is-final');
-    document.body.classList.remove('is-final');
+    stageCard.classList.remove('is-final', 'is-interlude');
+    document.body.classList.remove('is-final', 'is-interlude');
     stageHead.hidden = false;
     stageRune.textContent = meta.rune;
     stageTitle.textContent = meta.title;
@@ -99,7 +142,7 @@
     var api = {
       complete: complete,
       next: function () {
-        if (current < STAGES.length - 1) go(current + 1);
+        if (current < STAGES.length - 1) showInterlude();
       },
       final: finalScreen
     };
@@ -111,12 +154,44 @@
     }
   }
 
+  function showInterlude() {
+    if (current >= STAGES.length - 1 || interludeActive) return;
+    destroyController();
+    interludeActive = true;
+    finalActive = false;
+    stageCard.dataset.stage = 'interlude';
+    stageCard.classList.remove('is-final');
+    stageCard.classList.add('is-interlude');
+    document.body.classList.remove('is-final');
+    document.body.classList.add('is-interlude');
+    stageHead.hidden = true;
+    stageBody.innerHTML =
+      '<div class="interlude-screen">' +
+        '<p class="interlude-message">愿祝福之光赐予你所追寻的力量</p>' +
+        '<button type="button" class="temple-btn gold interlude-next">继续</button>' +
+      '</div>';
+    replayEnter(stageBody);
+    var nextBtn = stageBody.querySelector('.interlude-next');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        if (!interludeActive) return;
+        go(current + 1);
+      });
+      nextBtn.focus({ preventScroll: true });
+    }
+    emphasizeGain();
+  }
+
   function finalScreen() {
     complete();
     destroyController();
+    clearGainEmphasis();
+    interludeActive = false;
     finalActive = true;
     stageCard.dataset.stage = 'final';
+    stageCard.classList.remove('is-interlude');
     stageCard.classList.add('is-final');
+    document.body.classList.remove('is-interlude');
     document.body.classList.add('is-final');
     stageHead.hidden = true;
     stageBody.innerHTML =
@@ -150,9 +225,10 @@
     getState: function () {
       return {
         stage: current,
-        stageKey: finalActive ? 'final' : (STAGES[current] ? STAGES[current].key : 'final'),
+        stageKey: finalActive ? 'final' : (interludeActive ? 'interlude' : (STAGES[current] ? STAGES[current].key : 'final')),
         blessing: blessing,
-        completed: completed.slice()
+        completed: completed.slice(),
+        interlude: interludeActive
       };
     },
     jumpTo: function (index) {

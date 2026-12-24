@@ -377,6 +377,55 @@ input {
   100% { transform: scale(1); box-shadow: 0 16px 38px rgba(0, 0, 0, .42), 0 0 28px rgba(240, 195, 107, .1); }
 }
 
+.blessing.is-gain {
+  border-color: rgba(255, 224, 148, .85);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, .42),
+    0 0 38px rgba(240, 195, 107, .5),
+    inset 0 0 18px rgba(240, 195, 107, .1);
+}
+
+.blessing.is-gain .blessing-icon {
+  animation: blessingIconPulse 1.35s ease-in-out infinite;
+}
+
+.blessing.is-gain .blessing-value {
+  color: #fff3c9;
+  text-shadow: 0 0 14px rgba(255, 220, 140, .72);
+}
+
+@keyframes blessingIconPulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(240, 195, 107, .55)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 18px rgba(255, 226, 156, .95)); transform: scale(1.12); }
+}
+
+.blessing-gain {
+  position: absolute;
+  top: -11px;
+  right: -5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffeab0, #e6ae47);
+  color: #2b1904;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: .02em;
+  pointer-events: none;
+  box-shadow: 0 0 16px rgba(255, 220, 140, .85), 0 4px 10px rgba(0, 0, 0, .35);
+  animation: gainPop .55s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.blessing-gain[hidden] {
+  display: none;
+}
+
+@keyframes gainPop {
+  0% { opacity: 0; transform: translateY(5px) scale(.6); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.12); }
+  100% { opacity: 1; transform: none; }
+}
+
 /* ---------- 壹 · Rush Hour ---------- */
 
 .rush-wrap {
@@ -1468,6 +1517,50 @@ body.is-final .temple-scene {
   display: block;
 }
 
+/* ---------- 过渡页 ---------- */
+
+.stage-card.is-interlude {
+  width: min(100%, 720px);
+  padding: clamp(38px, 6.5vw, 68px) clamp(20px, 4vw, 48px);
+  text-align: center;
+  border-color: rgba(240, 195, 107, .5);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, .5),
+    0 0 70px rgba(240, 195, 107, .14),
+    inset 0 0 60px rgba(240, 195, 107, .04);
+}
+
+body.is-interlude .temple-scene {
+  filter: brightness(1.1) saturate(1.05);
+}
+
+.interlude-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 4vh, 36px);
+  padding: 8px 0 6px;
+}
+
+.interlude-message {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(20px, 2.4vw, 29px);
+  line-height: 1.78;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: #fff1cc;
+  text-shadow: 0 0 26px rgba(240, 195, 107, .45), 0 2px 0 rgba(0, 0, 0, .25);
+  text-wrap: balance;
+  word-break: break-word;
+  animation: interludeGlow 1.3s ease both;
+}
+
+@keyframes interludeGlow {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 700px) {
@@ -1615,6 +1708,23 @@ body.is-final .temple-scene {
     font-size: clamp(19px, 5.4vw, 26px);
     line-height: 1.75;
   }
+
+  .stage-card.is-interlude {
+    padding: 38px 16px 42px;
+  }
+
+  .interlude-message {
+    font-size: clamp(19px, 5.4vw, 26px);
+    line-height: 1.8;
+    letter-spacing: .05em;
+  }
+
+  .blessing-gain {
+    top: -9px;
+    right: -4px;
+    padding: 1px 7px;
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 370px) {
@@ -1653,6 +1763,9 @@ body.is-final .temple-scene {
   .temple-motes i,
   .beam-flow,
   .final-halo,
+  .interlude-message,
+  .blessing.is-gain .blessing-icon,
+  .blessing-gain,
   .words-car,
   .words-board.is-acrostic .glyph.is-acrostic-first,
   .lm-cell.is-nudge,
